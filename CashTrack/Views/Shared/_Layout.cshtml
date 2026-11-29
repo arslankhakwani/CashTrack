@@ -38,13 +38,18 @@
 
     var pageTitle = ViewData["Title"]?.ToString();
     var displayTitle = string.IsNullOrWhiteSpace(pageTitle) ? "CashTrack" : pageTitle;
+    var browserTitle = displayTitle.Contains("CashTrack", StringComparison.OrdinalIgnoreCase)
+        ? displayTitle
+        : $"{displayTitle} - CashTrack";
 }
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@displayTitle - CashTrack</title>
+    <title>@browserTitle</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/logo.svg" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/images/logo.svg" asp-append-version="true" />
     <script>
         (function () {
             var savedTheme = localStorage.getItem('cashtrack-theme');
@@ -76,9 +81,7 @@
             <div class="ct-auth-card">
                 <div class="text-center mb-4">
                     <a asp-area="" asp-controller="Home" asp-action="Index" class="ct-brand justify-content-center mb-3">
-                        <span class="ct-brand-icon">
-                            <i class="bi bi-wallet2"></i>
-                        </span>
+                        <img src="~/images/logo.svg" alt="CashTrack logo" width="40" height="40" class="rounded-3 shadow-sm" asp-append-version="true" />
                         <span>CashTrack</span>
                     </a>
                     @if (isLoginPage)
@@ -116,9 +119,7 @@
             <!-- Desktop Left Sidebar (>= 768px) -->
             <aside class="ct-sidebar" aria-label="Primary navigation">
                 <a asp-area="" asp-controller="Dashboard" asp-action="Index" class="ct-brand px-2">
-                    <span class="ct-brand-icon">
-                        <i class="bi bi-wallet2"></i>
-                    </span>
+                    <img src="~/images/logo.svg" alt="CashTrack logo" width="38" height="38" class="rounded-3 shadow-sm" asp-append-version="true" />
                     <span>CashTrack</span>
                 </a>
 
@@ -175,10 +176,8 @@
                 <!-- Slim Top Bar -->
                 <header class="ct-topbar">
                     <div class="d-flex align-items-center gap-2 min-w-0">
-                        <a asp-area="" asp-controller="Dashboard" asp-action="Index" class="d-md-none text-decoration-none">
-                            <span class="ct-brand-icon ct-brand-icon-sm">
-                                <i class="bi bi-wallet2"></i>
-                            </span>
+                        <a asp-area="" asp-controller="Dashboard" asp-action="Index" class="d-md-none text-decoration-none d-inline-flex align-items-center">
+                            <img src="~/images/logo.svg" alt="CashTrack logo" width="32" height="32" class="rounded-3" asp-append-version="true" />
                         </a>
                         <span class="ct-topbar-title text-truncate">@displayTitle</span>
                     </div>
@@ -284,9 +283,7 @@
         <header class="ct-guest-header d-flex align-items-center sticky-top">
             <div class="container d-flex justify-content-between align-items-center">
                 <a asp-area="" asp-controller="Home" asp-action="Index" class="ct-brand">
-                    <span class="ct-brand-icon ct-brand-icon-sm">
-                        <i class="bi bi-wallet2"></i>
-                    </span>
+                    <img src="~/images/logo.svg" alt="CashTrack logo" width="34" height="34" class="rounded-3 shadow-sm" asp-append-version="true" />
                     <span>CashTrack</span>
                 </a>
 
