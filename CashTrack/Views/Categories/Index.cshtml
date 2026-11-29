@@ -1,0 +1,179 @@
+@model CategoryIndexViewModel
+@{
+    ViewData["Title"] = "Categories";
+    var totalBudgetPct = Model.TotalMonthlyBudget > 0m
+        ? Math.Round((Model.TotalSpentThisMonth / Model.TotalMonthlyBudget) * 100m, 1, MidpointRounding.AwayFromZero)
+        : 0m;
+    var totalBarPct = Model.TotalMonthlyBudget > 0m
+        ? (int)Math.Clamp(Math.Round((Model.TotalSpentThisMonth / Model.TotalMonthlyBudget) * 100m, MidpointRounding.AwayFromZero), 0m, 100m)
+        : 0;
+    var totalBarClass = totalBudgetPct >= 100m ? "bg-danger" : totalBudgetPct >= 80m ? "bg-warning" : "bg-primary";
+}
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3 mb-md-4">
+    <div>
+        <h1 class="h4 fw-bold mb-1">Categories</h1>
+        <p class="text-muted small mb-0">Manage monthly limits and track spending per category.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-1 px-3">
+        <i class="bi bi-plus-lg"></i>
+        <span>New Category</span>
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @message
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!Model.Categories.Any())
+{
+    <div class="card text-center py-5 px-3">
+        <div class="card-body ct-empty-state mx-auto" style="max-width: 500px;">
+            <div class="ct-empty-icon mb-3">
+                <i class="bi bi-tags"></i>
+            </div>
+            <h2 class="h5 fw-semibold mb-2">
+                @(Model.HasAnyCategories ? "No active categories" : "Set up your expense categories")
+            </h2>
+            <p class="text-muted small mb-4">
+                Start quickly with 6 common categories (<strong>Food, Transport, Bills, Shopping, Health, Other</strong>)
+                with editable monthly limits, or create your own.
+            </p>
+            <div class="d-grid d-sm-flex justify-content-sm-center gap-2">
+                <form asp-action="SeedDefaults" method="post" class="d-grid d-sm-inline">
+                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-magic me-1"></i> Add Default Categories
+                    </button>
+                </form>
+                <a asp-action="Create" class="btn btn-outline-primary btn-lg px-4">
+                    <i class="bi bi-plus-lg me-1"></i> Create Custom
+                </a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Overall Monthly Budget Summary Card -->
+    <div class="card ct-hero-card mb-4">
+        <div class="card-body p-3 p-sm-4">
+            <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-2">
+                <div>
+                    <div class="text-muted small fw-medium">Total spent across @Model.Categories.Count categories</div>
+                    <div class="h3 fw-bold mb-0" style="font-variant-numeric: tabular-nums;">
+                        @Model.TotalSpentThisMonth.ToString("C")
+                        <span class="fs-6 fw-normal text-muted">/ @Model.TotalMonthlyBudget.ToString("C")</span>
+                    </div>
+                </div>
+                <span class="badge rounded-pill px-3 py-2 bg-light text-dark border">
+                    @totalBudgetPct.ToString("0.#")% used
+                </span>
+            </div>
+            <div class="progress ct-thin-progress">
+                <div class="progress-bar @totalBarClass" style="width: @totalBarPct%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Cards Grid -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+        @foreach (var category in Model.Categories)
+        {
+            var iconValue = string.IsNullOrWhiteSpace(category.Icon) ? "bi-tag" : category.Icon;
+            var isBootstrapIcon = iconValue.StartsWith("bi-", StringComparison.OrdinalIgnoreCase);
+
+            var barColorClass = category.AlertLevel switch
+            {
+                BudgetAlertLevel.Exceeded => "bg-danger",
+                BudgetAlertLevel.Warning => "bg-warning",
+                _ => "bg-success"
+            };
+
+            var badgeClass = category.AlertLevel switch
+            {
+                BudgetAlertLevel.Exceeded => "ct-trend-badge ct-trend-up",
+                BudgetAlertLevel.Warning => "badge rounded-pill bg-warning text-dark",
+                _ => "badge rounded-pill bg-light text-dark border"
+            };
+
+            <div class="col">
+                <div class="card h-100 category-card" style="--category-color: @category.Color;">
+                    <div class="card-body p-3 p-sm-4 d-flex flex-column">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-3 min-w-0">
+                                <div class="category-icon-badge flex-shrink-0" style="background-color: @category.Color;">
+                                    @if (isBootstrapIcon)
+                                    {
+                                        <i class="bi @iconValue"></i>
+                                    }
+                                    else
+                                    {
+                                        <span>@iconValue</span>
+                                    }
+                                </div>
+                                <div class="min-w-0">
+                                    <h2 class="h6 fw-semibold card-title mb-0 text-truncate">@category.Name</h2>
+                                    <span class="text-muted small">Monthly limit</span>
+                                </div>
+                            </div>
+                            <span class="@badgeClass flex-shrink-0">
+                                @category.PercentUsed.ToString("0.#")%
+                            </span>
+                        </div>
+
+                        <!-- Spent / Monthly Limit -->
+                        <div class="d-flex justify-content-between align-items-baseline mb-2" style="font-variant-numeric: tabular-nums;">
+                            <span class="fs-5 fw-bold">@category.SpentThisMonth.ToString("C")</span>
+                            <span class="text-muted small">of @category.MonthlyLimit.ToString("C")</span>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="progress ct-thin-progress mb-2"
+                             role="progressbar"
+                             aria-label="@category.Name monthly budget progress"
+                             aria-valuenow="@category.ProgressBarPercent"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                            <div class="progress-bar @barColorClass" style="width: @category.ProgressBarPercent%;"></div>
+                        </div>
+
+                        <div class="small mb-3">
+                            @if (category.AlertLevel == BudgetAlertLevel.Exceeded)
+                            {
+                                var overBy = Math.Abs(category.RemainingThisMonth);
+                                <span class="text-danger fw-medium">
+                                    <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                                    @(overBy > 0 ? $"Over limit by {overBy:C}" : "Limit reached")
+                                </span>
+                            }
+                            else if (category.AlertLevel == BudgetAlertLevel.Warning)
+                            {
+                                <span class="text-warning-emphasis fw-medium">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    @category.RemainingThisMonth.ToString("C") left (near limit)
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">@category.RemainingThisMonth.ToString("C") left this month</span>
+                            }
+                        </div>
+
+                        <div class="mt-auto d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@category.Id" class="btn btn-outline-primary btn-sm flex-fill py-2">
+                                <i class="bi bi-pencil me-1"></i> Edit
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@category.Id" class="btn btn-outline-danger btn-sm flex-fill py-2">
+                                <i class="bi bi-trash me-1"></i> Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

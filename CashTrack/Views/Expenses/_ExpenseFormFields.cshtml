@@ -1,0 +1,88 @@
+@model ExpenseFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4" role="alert"></div>
+
+@if (!string.IsNullOrWhiteSpace(Model.ArchivedCategoryName))
+{
+    <div class="alert alert-warning rounded-4 small" role="alert">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        This expense previously used <strong>@Model.ArchivedCategoryName</strong>, which has been archived. Please tap an active category below.
+    </div>
+}
+
+@if (!Model.Categories.Any())
+{
+    <div class="alert alert-info rounded-4" role="alert">
+        <i class="bi bi-info-circle me-1"></i>
+        You need at least one active category before saving an expense.
+        <a asp-controller="Categories" asp-action="Index" class="alert-link">Go to Categories</a>.
+    </div>
+}
+
+<!-- Large Amount Input at the Top -->
+<div class="mb-4">
+    <div class="ct-amount-box">
+        <label asp-for="Amount" class="form-label small text-muted text-uppercase fw-semibold d-block mb-2">
+            Amount
+        </label>
+        <div class="d-flex align-items-center justify-content-center gap-1">
+            <span class="ct-amount-currency">Rs.</span>
+            <input asp-for="Amount"
+                   class="ct-amount-input"
+                   type="number"
+                   step="0.01"
+                   min="0.01"
+                   inputmode="decimal"
+                   placeholder="0.00"
+                   autofocus />
+        </div>
+    </div>
+    <span asp-validation-for="Amount" class="text-danger small d-block text-center mt-1"></span>
+</div>
+
+<!-- Category Chips to Tap -->
+<div class="mb-4">
+    <label class="form-label fw-semibold d-block mb-2">Category</label>
+    @if (Model.Categories.Any())
+    {
+        <div class="d-flex flex-wrap gap-2" role="radiogroup" aria-label="Select a category">
+            @foreach (var category in Model.Categories)
+            {
+                var chipId = $"expenseCatChip_{category.Value}";
+                var isSelected = (Model.CategoryId.HasValue && Model.CategoryId.Value.ToString() == category.Value) || category.Selected;
+
+                <input type="radio"
+                       class="btn-check"
+                       name="CategoryId"
+                       id="@chipId"
+                       value="@category.Value"
+                       checked="@isSelected"
+                       data-val="true"
+                       data-val-required="Please select a category." />
+                <label class="ct-category-chip" for="@chipId">
+                    <i class="bi bi-check2 ct-chip-check"></i>
+                    <span>@category.Text</span>
+                </label>
+            }
+        </div>
+    }
+    <span asp-validation-for="CategoryId" class="text-danger small d-block mt-1"></span>
+</div>
+
+<!-- Date Picker (Defaulting to Today) -->
+<div class="mb-3">
+    <label asp-for="ExpenseDate" class="form-label fw-semibold"></label>
+    <input asp-for="ExpenseDate" class="form-control form-control-lg" type="date" />
+    <span asp-validation-for="ExpenseDate" class="text-danger small"></span>
+</div>
+
+<!-- Optional Note -->
+<div class="mb-4">
+    <label asp-for="Note" class="form-label fw-semibold">Note <span class="text-muted fw-normal">(optional)</span></label>
+    <textarea asp-for="Note"
+              class="form-control form-control-lg"
+              rows="2"
+              maxlength="200"
+              placeholder="What was this expense for?"></textarea>
+    <span asp-validation-for="Note" class="text-danger small"></span>
+</div>

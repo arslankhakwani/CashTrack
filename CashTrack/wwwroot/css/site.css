@@ -1,0 +1,1186 @@
+/* ==========================================================================
+   CashTrack Design System
+   Light & Dark Theme Tokens, Typography, Cards, Navigation, and Auth Styles
+   ========================================================================== */
+
+:root {
+  /* Brand & semantic palette */
+  --ct-primary: #0F9D8A;
+  --ct-primary-dark: #0B7A6B;
+  --ct-primary-soft: rgba(15, 157, 138, 0.12);
+  --ct-success: #16A34A;
+  --ct-warning: #D97706;
+  --ct-danger: #DC2626;
+  --ct-text: #111827;
+  --ct-text-muted: #6B7280;
+  --ct-bg: #F4F6F9;
+  --ct-card-bg: #FFFFFF;
+  --ct-surface-subtle: #F8FAFC;
+  --ct-border: #E5E7EB;
+
+  /* Shape, elevation, spacing & layout dimensions */
+  --ct-radius-card: 16px;
+  --ct-radius-control: 12px;
+  --ct-radius-pill: 999px;
+  --ct-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ct-shadow-card: 0 4px 20px rgba(15, 23, 42, 0.05);
+  --ct-shadow-hover: 0 8px 26px rgba(15, 23, 42, 0.09);
+  --ct-shadow-fab: 0 8px 22px rgba(15, 157, 138, 0.38);
+
+  --ct-space-xs: 0.5rem;
+  --ct-space-sm: 0.75rem;
+  --ct-space-md: 1.25rem;
+  --ct-space-lg: 1.75rem;
+  --ct-sidebar-width: 256px;
+  --ct-topbar-height: 60px;
+  --ct-bottomnav-height: 68px;
+
+  /* Sync Bootstrap 5 theme variables */
+  --bs-primary: #0F9D8A;
+  --bs-primary-rgb: 15, 157, 138;
+  --bs-success: #16A34A;
+  --bs-success-rgb: 22, 163, 74;
+  --bs-warning: #D97706;
+  --bs-warning-rgb: 217, 119, 6;
+  --bs-danger: #DC2626;
+  --bs-danger-rgb: 220, 38, 38;
+  --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --bs-body-bg: var(--ct-bg);
+  --bs-body-color: var(--ct-text);
+  --bs-secondary-color: var(--ct-text-muted);
+  --bs-card-bg: var(--ct-card-bg);
+  --bs-card-border-radius: var(--ct-radius-card);
+  --bs-border-color: var(--ct-border);
+  --bs-link-color: var(--ct-primary);
+  --bs-link-hover-color: var(--ct-primary-dark);
+}
+
+[data-bs-theme="dark"] {
+  --ct-primary: #14B8A6;
+  --ct-primary-dark: #0F9D8A;
+  --ct-primary-soft: rgba(20, 184, 166, 0.16);
+  --ct-success: #22C55E;
+  --ct-warning: #F59E0B;
+  --ct-danger: #EF4444;
+  --ct-text: #F3F4F6;
+  --ct-text-muted: #9CA3AF;
+  --ct-bg: #0F172A;
+  --ct-card-bg: #1E293B;
+  --ct-surface-subtle: #162033;
+  --ct-border: #334155;
+  --ct-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --ct-shadow-card: 0 6px 24px rgba(0, 0, 0, 0.32);
+  --ct-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --ct-shadow-fab: 0 8px 22px rgba(20, 184, 166, 0.38);
+
+  --bs-primary: #14B8A6;
+  --bs-primary-rgb: 20, 184, 166;
+  --bs-body-bg: var(--ct-bg);
+  --bs-body-color: var(--ct-text);
+  --bs-secondary-color: var(--ct-text-muted);
+  --bs-card-bg: var(--ct-card-bg);
+  --bs-tertiary-bg: var(--ct-surface-subtle);
+  --bs-border-color: var(--ct-border);
+  --bs-link-color: var(--ct-primary);
+  --bs-link-hover-color: #2DD4BF;
+}
+
+/* Base typography & page layout */
+html {
+  font-size: 15px;
+  min-height: 100%;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  font-family: var(--bs-body-font-family);
+  background-color: var(--ct-bg);
+  color: var(--ct-text);
+  margin: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--ct-primary);
+}
+
+a:hover {
+  color: var(--ct-primary-dark);
+}
+
+/* Primary Buttons & Controls */
+.btn {
+  border-radius: var(--ct-radius-control);
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--ct-primary);
+  --bs-btn-border-color: var(--ct-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--ct-primary-dark);
+  --bs-btn-hover-border-color: var(--ct-primary-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--ct-primary-dark);
+  --bs-btn-active-border-color: var(--ct-primary-dark);
+  --bs-btn-disabled-bg: var(--ct-primary);
+  --bs-btn-disabled-border-color: var(--ct-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ct-primary);
+  --bs-btn-border-color: var(--ct-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--ct-primary);
+  --bs-btn-hover-border-color: var(--ct-primary);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--ct-primary-dark);
+  --bs-btn-active-border-color: var(--ct-primary-dark);
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--ct-primary);
+  box-shadow: 0 0 0 0.22rem rgba(15, 157, 138, 0.22);
+}
+
+.form-check-input:checked {
+  background-color: var(--ct-primary);
+  border-color: var(--ct-primary);
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+  border-radius: var(--ct-radius-control);
+  border-color: var(--ct-border);
+}
+
+.input-group > .form-control:not(:first-child),
+.input-group > .form-select:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.input-group > .input-group-text:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  background-color: var(--ct-surface-subtle);
+  color: var(--ct-text-muted);
+}
+
+.nav-pills .nav-link {
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--ct-primary);
+  color: #fff;
+}
+
+/* Cards */
+.card {
+  border-radius: var(--ct-radius-card);
+  background-color: var(--ct-card-bg);
+  border: 1px solid var(--ct-border);
+  box-shadow: var(--ct-shadow-card);
+}
+
+.card.border-0 {
+  border: 1px solid var(--ct-border) !important;
+}
+
+.card.bg-primary {
+  background: linear-gradient(135deg, var(--ct-primary), var(--ct-primary-dark)) !important;
+  border-color: transparent !important;
+}
+
+.card.bg-primary .text-primary {
+  color: var(--ct-primary-dark) !important;
+}
+
+/* Dark mode compatibility for existing Bootstrap utility classes in views */
+[data-bs-theme="dark"] .bg-light,
+[data-bs-theme="dark"] .table-light {
+  background-color: var(--ct-surface-subtle) !important;
+  color: var(--ct-text) !important;
+}
+
+[data-bs-theme="dark"] .table-light th,
+[data-bs-theme="dark"] .table-light td {
+  background-color: var(--ct-surface-subtle) !important;
+  color: var(--ct-text) !important;
+  border-color: var(--ct-border);
+}
+
+[data-bs-theme="dark"] .bg-white {
+  background-color: var(--ct-card-bg) !important;
+}
+
+[data-bs-theme="dark"] .text-dark {
+  color: var(--ct-text) !important;
+}
+
+[data-bs-theme="dark"] .category-pill {
+  background-color: var(--ct-surface-subtle);
+  border-color: var(--ct-border);
+  color: var(--ct-text);
+}
+
+[data-bs-theme="dark"] .badge.bg-light {
+  background-color: var(--ct-surface-subtle) !important;
+  color: var(--ct-text) !important;
+  border-color: var(--ct-border) !important;
+}
+
+/* ==========================================================================
+   App Shell: Sidebar (Desktop >= 768px), Slim Top Bar, Bottom Nav (Mobile < 768px)
+   ========================================================================== */
+
+.ct-app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Desktop Sidebar */
+.ct-sidebar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .ct-sidebar {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--ct-sidebar-width);
+    background-color: var(--ct-card-bg);
+    border-right: 1px solid var(--ct-border);
+    padding: 1.25rem 1rem;
+    z-index: 1030;
+  }
+}
+
+.ct-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--ct-text);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+.ct-brand:hover {
+  color: var(--ct-text);
+}
+
+.ct-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--ct-primary), var(--ct-primary-dark));
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(15, 157, 138, 0.28);
+  flex-shrink: 0;
+}
+
+.ct-brand-icon-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+.ct-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 1.25rem;
+}
+
+.ct-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--ct-radius-control);
+  color: var(--ct-text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+
+.ct-nav-link i {
+  font-size: 1.15rem;
+  width: 1.25rem;
+  text-align: center;
+}
+
+.ct-nav-link:hover {
+  background-color: var(--ct-surface-subtle);
+  color: var(--ct-text);
+}
+
+.ct-nav-link.active {
+  background-color: var(--ct-primary-soft);
+  color: var(--ct-primary);
+  font-weight: 600;
+}
+
+.ct-sidebar-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ct-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Main Content Area */
+.ct-main-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--ct-bottomnav-height) + 1.25rem);
+}
+
+@media (min-width: 768px) {
+  .ct-main-wrapper {
+    margin-left: var(--ct-sidebar-width);
+    padding-bottom: 2rem;
+  }
+}
+
+/* Slim Top Bar */
+.ct-topbar {
+  position: sticky;
+  top: 0;
+  height: var(--ct-topbar-height);
+  background-color: var(--ct-card-bg);
+  border-bottom: 1px solid var(--ct-border);
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  z-index: 1020;
+}
+
+@media (min-width: 768px) {
+  .ct-topbar {
+    padding: 0 1.75rem;
+  }
+}
+
+.ct-topbar-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ct-text);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.ct-avatar-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ct-primary), var(--ct-primary-dark));
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(15, 157, 138, 0.25);
+}
+
+.ct-avatar-circle:hover {
+  color: #fff;
+  opacity: 0.92;
+}
+
+.ct-theme-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--ct-border);
+  background-color: var(--ct-surface-subtle);
+  color: var(--ct-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ct-theme-btn:hover {
+  color: var(--ct-primary);
+  border-color: var(--ct-primary);
+}
+
+.ct-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--ct-space-md) 1rem;
+}
+
+@media (min-width: 768px) {
+  .ct-content {
+    padding: var(--ct-space-lg) 1.75rem;
+  }
+}
+
+/* Mobile Fixed Bottom Navigation (< 768px) */
+.ct-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--ct-bottomnav-height);
+  background-color: var(--ct-card-bg);
+  border-top: 1px solid var(--ct-border);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 0 0.25rem env(safe-area-inset-bottom, 0px);
+  z-index: 1035;
+}
+
+@media (min-width: 768px) {
+  .ct-bottom-nav {
+    display: none;
+  }
+}
+
+.ct-bottom-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  color: var(--ct-text-muted);
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 500;
+  background: transparent;
+  border: 0;
+  padding: 0.35rem 0;
+}
+
+.ct-bottom-item i {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.ct-bottom-item.active,
+.ct-bottom-item:hover {
+  color: var(--ct-primary);
+}
+
+.ct-bottom-add-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ct-bottom-add-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ct-primary), var(--ct-primary-dark));
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  text-decoration: none;
+  box-shadow: var(--ct-shadow-fab);
+  transform: translateY(-14px);
+  border: 3px solid var(--ct-card-bg);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ct-bottom-add-btn:hover,
+.ct-bottom-add-btn:active {
+  color: #fff;
+  transform: translateY(-16px) scale(1.03);
+}
+
+/* Mobile "More" Bottom Sheet */
+.ct-more-sheet {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  background-color: var(--ct-card-bg);
+  height: auto !important;
+  max-height: 80vh;
+}
+
+/* Avoid duplicate floating Add button on mobile now that bottom nav has the center circular Add button */
+@media (max-width: 767.98px) {
+  .fab-add-expense {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Public Guest Header (Logged-Out Landing & Privacy Pages)
+   ========================================================================== */
+
+.ct-guest-header {
+  background-color: var(--ct-card-bg);
+  border-bottom: 1px solid var(--ct-border);
+  height: var(--ct-topbar-height);
+}
+
+/* ==========================================================================
+   Auth Pages (Identity Login, Register, Forgot Password)
+   ========================================================================== */
+
+.ct-auth-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: radial-gradient(circle at top right, var(--ct-primary-soft), transparent 45%), var(--ct-bg);
+}
+
+.ct-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--ct-card-bg);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius-card);
+  box-shadow: var(--ct-shadow-card);
+  padding: 2rem 1.75rem;
+}
+
+/* Style default ASP.NET Core Identity Razor Page markup cleanly without scaffolding */
+.ct-auth-body > h1,
+.ct-auth-body h2,
+.ct-auth-body hr {
+  display: none;
+}
+
+.ct-auth-body > .row {
+  margin: 0;
+}
+
+.ct-auth-body > .row > .col-md-4 {
+  width: 100%;
+  max-width: 100%;
+  flex: 0 0 100%;
+  padding: 0;
+}
+
+/* Hide the default empty "Use another service to log in / register" column */
+.ct-auth-body > .row > .col-md-6 {
+  display: none;
+}
+
+.ct-auth-body .form-floating > .form-control {
+  border-radius: var(--ct-radius-control);
+}
+
+.ct-auth-body .btn-primary {
+  padding: 0.72rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
+.ct-auth-body p {
+  margin-bottom: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.ct-auth-body p:last-child {
+  margin-bottom: 0;
+}
+
+.ct-auth-body section > form > div:last-child {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ct-border);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Feature-Specific Components (Categories, Expenses, Dashboard)
+   ========================================================================== */
+
+.category-card {
+  border-left: 5px solid var(--category-color, var(--ct-primary)) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ct-shadow-hover);
+}
+
+.category-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.color-swatch-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.color-swatch-btn:hover {
+  transform: scale(1.08);
+}
+
+.color-swatch-btn.active {
+  border-color: var(--ct-text);
+  box-shadow: 0 0 0 2px var(--ct-card-bg) inset;
+}
+
+.icon-picker-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.validation-summary-valid {
+  display: none;
+}
+
+.expense-card {
+  border-left: 5px solid var(--category-color, var(--ct-text-muted)) !important;
+}
+
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--ct-radius-pill);
+  background-color: var(--ct-surface-subtle);
+  border: 1px solid var(--ct-border);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.category-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.fab-add-expense {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.5rem;
+  width: 58px;
+  height: 58px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1040;
+}
+
+.dashboard-summary-card {
+  border-top: 4px solid transparent !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dashboard-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ct-shadow-hover);
+}
+
+.dashboard-summary-card.border-top-primary {
+  border-top-color: var(--ct-primary) !important;
+}
+
+.dashboard-summary-card.border-top-success {
+  border-top-color: var(--ct-success) !important;
+}
+
+.dashboard-summary-card.border-top-info {
+  border-top-color: #0284C7 !important;
+}
+
+.summary-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.dashboard-chart-container {
+  position: relative;
+  height: 320px;
+  width: 100%;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+
+/* ==========================================================================
+   Redesigned Dashboard (375px Phone-First -> Desktop)
+   ========================================================================== */
+
+.ct-month-stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background-color: var(--ct-card-bg);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius-pill);
+  padding: 0.25rem 0.4rem;
+  box-shadow: var(--ct-shadow-sm);
+}
+
+.ct-stepper-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background-color: transparent;
+  color: var(--ct-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ct-stepper-btn:hover {
+  background-color: var(--ct-primary-soft);
+  color: var(--ct-primary);
+}
+
+.ct-stepper-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ct-text);
+  min-width: 126px;
+  text-align: center;
+}
+
+/* Hero Card */
+.ct-hero-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top right, var(--ct-primary-soft), transparent 55%),
+    var(--ct-card-bg);
+}
+
+.ct-hero-amount {
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ct-text);
+}
+
+@media (min-width: 576px) {
+  .ct-hero-amount {
+    font-size: 2.6rem;
+  }
+}
+
+.ct-trend-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--ct-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ct-trend-down {
+  background-color: rgba(22, 163, 74, 0.12);
+  color: var(--ct-success);
+}
+
+.ct-trend-up {
+  background-color: rgba(220, 38, 38, 0.12);
+  color: var(--ct-danger);
+}
+
+.ct-trend-flat {
+  background-color: var(--ct-surface-subtle);
+  color: var(--ct-text-muted);
+  border: 1px solid var(--ct-border);
+}
+
+.ct-thin-progress {
+  height: 7px;
+  border-radius: var(--ct-radius-pill);
+  background-color: var(--ct-surface-subtle);
+  overflow: hidden;
+}
+
+.ct-thin-progress .progress-bar {
+  border-radius: var(--ct-radius-pill);
+}
+
+/* Compact 3-Column Stat Cards (Fits 375px cleanly) */
+.ct-stat-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ct-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ct-shadow-hover);
+}
+
+.ct-stat-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ct-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.25rem;
+}
+
+.ct-stat-value {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ct-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 576px) {
+  .ct-stat-label {
+    font-size: 0.78rem;
+  }
+
+  .ct-stat-value {
+    font-size: 1.25rem;
+  }
+}
+
+/* Recent Expenses List */
+.ct-recent-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ct-recent-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.5rem;
+  margin: 0 -0.5rem;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ct-text);
+  border-bottom: 1px solid var(--ct-border);
+  transition: background-color 0.14s ease;
+}
+
+.ct-recent-item:last-child {
+  border-bottom: 0;
+}
+
+.ct-recent-item:hover {
+  background-color: var(--ct-surface-subtle);
+  color: var(--ct-text);
+}
+
+.ct-recent-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ct-recent-title {
+  font-size: 0.92rem;
+}
+
+.ct-recent-amount {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+}
+
+/* Friendly Empty States */
+.ct-empty-state {
+  text-align: center;
+}
+
+.ct-empty-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto;
+  border-radius: 16px;
+  background-color: var(--ct-primary-soft);
+  color: var(--ct-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+}
+
+
+/* ==========================================================================
+   Shared Interactive Transitions, Sticky Filters, Amount Hero & Category Chips
+   ========================================================================== */
+
+/* Subtle hover & press feedback across buttons and interactive elements */
+.btn:active:not(:disabled),
+.ct-category-chip:active,
+.ct-stepper-btn:active,
+.ct-nav-link:active,
+.ct-bottom-item:active {
+  transform: scale(0.98);
+}
+
+.form-control,
+.form-select {
+  background-color: var(--ct-card-bg);
+  color: var(--ct-text);
+  border-radius: var(--ct-radius-control);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+/* Sticky Filter Bar on Expenses Page */
+.ct-sticky-filter-bar {
+  position: sticky;
+  top: var(--ct-topbar-height);
+  z-index: 1010;
+  background-color: var(--ct-bg);
+  padding: 0.65rem 0 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid transparent;
+}
+
+.ct-segmented-tabs {
+  background-color: var(--ct-card-bg);
+  border: 1px solid var(--ct-border);
+  border-radius: 14px;
+  padding: 0.25rem;
+  box-shadow: var(--ct-shadow-sm);
+}
+
+.ct-segmented-tabs .nav-link {
+  color: var(--ct-text-muted);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ct-segmented-tabs .nav-link.active {
+  background-color: var(--ct-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(15, 157, 138, 0.25);
+}
+
+/* Expense Card Rows (Swipe-friendly generous spacing & large amount) */
+.ct-expense-row-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.ct-expense-row-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--ct-shadow-hover);
+}
+
+.ct-expense-amount {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ct-text);
+}
+
+@media (min-width: 576px) {
+  .ct-expense-amount {
+    font-size: 1.3rem;
+  }
+}
+
+.ct-icon-action-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Large Hero Amount Input (Add / Edit Expense) */
+.ct-amount-box {
+  background: radial-gradient(circle at top right, var(--ct-primary-soft), transparent 60%), var(--ct-surface-subtle);
+  border: 1.5px solid var(--ct-border);
+  border-radius: var(--ct-radius-card);
+  padding: 1.25rem 1rem;
+  text-align: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ct-amount-box:focus-within {
+  border-color: var(--ct-primary);
+  box-shadow: 0 0 0 0.22rem rgba(15, 157, 138, 0.18);
+}
+
+.ct-amount-currency {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ct-text-muted);
+  user-select: none;
+}
+
+.ct-amount-input {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 2.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ct-text);
+  text-align: center;
+  width: 100%;
+  max-width: 240px;
+  padding: 0;
+  outline: none;
+}
+
+.ct-amount-input::placeholder {
+  color: var(--ct-text-muted);
+  opacity: 0.45;
+}
+
+/* Tappable Category Chips (Add / Edit Expense) */
+.ct-category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem;
+  min-height: 42px;
+  border-radius: var(--ct-radius-pill);
+  border: 1.5px solid var(--ct-border);
+  background-color: var(--ct-card-bg);
+  color: var(--ct-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.ct-category-chip:hover {
+  border-color: var(--ct-primary);
+  background-color: var(--ct-primary-soft);
+}
+
+.ct-chip-check {
+  display: none;
+  font-size: 1rem;
+}
+
+.btn-check:checked + .ct-category-chip {
+  background-color: var(--ct-primary);
+  border-color: var(--ct-primary);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(15, 157, 138, 0.28);
+}
+
+.btn-check:checked + .ct-category-chip .ct-chip-check {
+  display: inline-block;
+}
+
+.btn-check:focus-visible + .ct-category-chip {
+  box-shadow: 0 0 0 0.22rem rgba(15, 157, 138, 0.28);
+}
+
+/* Smooth Horizontal-Scrolling Tables on Phones (Compare & Reports) */
+.ct-scroll-table {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ct-scroll-table > table {
+  min-width: 540px;
+}
+
+/* Touch-friendly Selectable Option Cards (Reports Checkboxes) */
+.ct-check-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--ct-radius-control);
+  background-color: var(--ct-card-bg);
+  border: 1px solid var(--ct-border);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.ct-check-card:hover {
+  border-color: var(--ct-primary);
+}
+
+.ct-check-card:has(.form-check-input:checked) {
+  border-color: var(--ct-primary);
+  background-color: var(--ct-primary-soft);
+}

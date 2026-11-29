@@ -1,0 +1,24 @@
+﻿@{
+    ViewData["Title"] = "Welcome to CashTrack";
+}
+
+<div class="row justify-content-center py-4 py-md-5">
+    <div class="col-12 col-md-9 col-lg-7 text-center">
+        <div class="mb-3 text-primary" style="font-size: 3rem;">
+            <i class="bi bi-wallet2"></i>
+        </div>
+        <h1 class="display-5 fw-bold mb-3">Track Every Rupee with CashTrack</h1>
+        <p class="lead text-muted mb-4">
+            Organize your spending by category, set monthly limits with instant alerts,
+            and see where your money goes—on your phone or laptop.
+        </p>
+        <div class="d-grid d-sm-flex justify-content-sm-center gap-3">
+            <a class="btn btn-primary btn-lg px-4" asp-area="Identity" asp-page="/Account/Register">
+                <i class="bi bi-person-plus me-1"></i> Get Started Free
+            </a>
+            <a class="btn btn-outline-secondary btn-lg px-4" asp-area="Identity" asp-page="/Account/Login">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            </a>
+        </div>
+    </div>
+</div>

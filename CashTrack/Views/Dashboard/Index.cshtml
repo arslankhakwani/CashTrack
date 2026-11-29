@@ -1,0 +1,657 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var vsDiff = Model.MonthVsLastDiff;
+    var vsBadgeClass = vsDiff > 0m
+        ? "ct-trend-badge ct-trend-up"
+        : vsDiff < 0m
+            ? "ct-trend-badge ct-trend-down"
+            : "ct-trend-badge ct-trend-flat";
+
+    var overallBarClass = Model.OverallBudgetPercentUsed >= 100m
+        ? "bg-danger"
+        : Model.OverallBudgetPercentUsed >= 80m
+            ? "bg-warning"
+            : "bg-primary";
+}
+
+<!-- 1. Greeting & Month Switcher -->
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3 mb-md-4">
+    <div>
+        <h1 class="h4 h3-md fw-bold mb-1">
+            <span id="greetingPrefix">Good morning</span>, @Model.DisplayName
+        </h1>
+        <p class="text-muted small mb-0">Here's where your money is going.</p>
+    </div>
+
+    <div class="ct-month-stepper align-self-stretch align-self-sm-auto" role="group" aria-label="Select month">
+        <button type="button" id="prevMonthBtn" class="ct-stepper-btn" aria-label="Previous month" title="Previous month">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+        <span id="activeMonthLabel" class="ct-stepper-label">@Model.SelectedMonthLabel</span>
+        <button type="button" id="nextMonthBtn" class="ct-stepper-btn" aria-label="Next month" title="Next month">
+            <i class="bi bi-chevron-right"></i>
+        </button>
+        <input type="hidden" id="monthPicker" value="@Model.SelectedMonthValue" />
+    </div>
+</div>
+
+@if (TempData["InfoMessage"] is string infoMessage)
+{
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        <i class="bi bi-info-circle me-1"></i> @infoMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- 2. Large Hero Card: Total Spent This Month, "vs last month" Badge, Overall Budget Bar -->
+<div class="card ct-hero-card mb-3 mb-md-4">
+    <div class="card-body p-3 p-sm-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+                <div class="text-muted small fw-medium mb-1">
+                    Spent in <span id="heroMonthLabel">@Model.SelectedMonthLabel</span>
+                </div>
+                <div id="heroMonthTotal" class="ct-hero-amount">@Model.SelectedMonthTotal.ToString("C")</div>
+            </div>
+
+            <span id="vsLastMonthBadge" class="@vsBadgeClass">
+                <i id="vsLastMonthIcon" class="bi @(vsDiff > 0m ? "bi-arrow-up-right" : vsDiff < 0m ? "bi-arrow-down-right" : "bi-dash")"></i>
+                <span id="vsLastMonthText">@Model.MonthVsLastLabel vs last month</span>
+            </span>
+        </div>
+
+        <!-- Thin Overall Budget Progress Bar -->
+        <div id="overallBudgetSection" class="mt-3 pt-2 @(Model.TotalMonthlyBudget <= 0m ? "d-none" : "")">
+            <div class="d-flex justify-content-between align-items-center small mb-1">
+                <span class="text-muted">Overall monthly budget</span>
+                <span id="overallBudgetSummary" class="fw-medium">
+                    @Model.OverallBudgetPercentUsed.ToString("0.#")% of @Model.TotalMonthlyBudget.ToString("C")
+                </span>
+            </div>
+            <div class="progress ct-thin-progress" role="progressbar" aria-label="Overall monthly budget progress">
+                <div id="overallBudgetBar"
+                     class="progress-bar @overallBarClass"
+                     style="width: @Model.OverallBudgetBarPercent%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Three Small Stat Cards: Today, This Week, This Year -->
+<div class="row row-cols-3 g-2 g-sm-3 mb-3 mb-md-4">
+    <div class="col">
+        <a asp-controller="Expenses" asp-action="Index" asp-route-period="today" class="text-decoration-none">
+            <div class="card ct-stat-card h-100">
+                <div class="card-body p-2 p-sm-3">
+                    <div class="ct-stat-label">Today</div>
+                    <div class="ct-stat-value">@Model.SpentToday.ToString("C")</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col">
+        <a asp-controller="Expenses" asp-action="Index" asp-route-period="month" class="text-decoration-none">
+            <div class="card ct-stat-card h-100">
+                <div class="card-body p-2 p-sm-3">
+                    <div class="ct-stat-label">This Week</div>
+                    <div class="ct-stat-value">@Model.SpentThisWeek.ToString("C")</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col">
+        <a asp-controller="Expenses" asp-action="Index" asp-route-period="year" class="text-decoration-none">
+            <div class="card ct-stat-card h-100">
+                <div class="card-body p-2 p-sm-3">
+                    <div class="ct-stat-label">This Year</div>
+                    <div class="ct-stat-value">@Model.SpentThisYear.ToString("C")</div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- 4 & 5. Category Spending Chart + Limits Card -->
+<div class="row g-3 g-lg-4 mb-3 mb-md-4">
+    <!-- 4. Category Spending Chart Card -->
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-body p-3 p-sm-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-0">Category spending</h2>
+                        <div class="text-muted small">
+                            <span id="chartMonthLabel">@Model.SelectedMonthLabel</span> &middot; highest first
+                        </div>
+                    </div>
+                    <a asp-controller="Expenses" asp-action="Create" class="btn btn-sm btn-outline-primary d-none d-sm-inline-flex align-items-center gap-1">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Add</span>
+                    </a>
+                </div>
+
+                <!-- Loading indicator -->
+                <div id="chartLoading" class="text-center py-5 my-auto">
+                    <div class="spinner-border text-primary spinner-border-sm" role="status">
+                        <span class="visually-hidden">Loading chart...</span>
+                    </div>
+                </div>
+
+                <!-- Error state -->
+                <div id="chartError" class="alert alert-danger small d-none mb-0" role="alert">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    Unable to load chart data. Please try again.
+                </div>
+
+                <!-- Friendly Empty State -->
+                <div id="chartEmpty" class="ct-empty-state py-4 my-auto d-none">
+                    <div class="ct-empty-icon mb-2">
+                        <i class="bi bi-bar-chart"></i>
+                    </div>
+                    <div class="fw-semibold mb-1">No spending yet</div>
+                    <p class="text-muted small mb-3">
+                        No expenses recorded for <strong id="emptyMonthLabel">@Model.SelectedMonthLabel</strong>.
+                    </p>
+                    <a asp-controller="Expenses" asp-action="Create" class="btn btn-primary btn-sm px-3">
+                        <i class="bi bi-plus-lg me-1"></i> Add your first expense
+                    </a>
+                </div>
+
+                <!-- Chart Canvas -->
+                <div id="chartContainer" class="dashboard-chart-container d-none">
+                    <canvas id="categorySpendingChart" aria-label="Spending per category bar chart" role="img"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Limits Card -->
+    <div class="col-12 col-lg-5">
+        <div class="card h-100">
+            <div class="card-body p-3 p-sm-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="h6 fw-semibold mb-0">Limits</h2>
+                        <div class="text-muted small">Monthly progress by category</div>
+                    </div>
+                    <a asp-controller="Categories" asp-action="Index" class="small fw-medium text-decoration-none">
+                        Edit limits
+                    </a>
+                </div>
+
+                <div id="limitsList" class="d-flex flex-column gap-3 flex-grow-1">
+                    @if (!Model.AllCategoryLimits.Any())
+                    {
+                        <div class="ct-empty-state py-4 my-auto">
+                            <div class="ct-empty-icon mb-2">
+                                <i class="bi bi-sliders"></i>
+                            </div>
+                            <div class="fw-semibold mb-1">No category limits yet</div>
+                            <p class="text-muted small mb-3">Set monthly limits to track how close you are to your budget.</p>
+                            <a asp-controller="Categories" asp-action="Index" class="btn btn-primary btn-sm px-3">
+                                <i class="bi bi-plus-lg me-1"></i> Set up categories
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.AllCategoryLimits)
+                        {
+                            var barClass = item.AlertLevel switch
+                            {
+                                BudgetAlertLevel.Exceeded => "bg-danger",
+                                BudgetAlertLevel.Warning => "bg-warning",
+                                _ => "bg-success"
+                            };
+
+                            <div class="ct-limit-row">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                    <div class="d-flex align-items-center gap-2 min-w-0">
+                                        <span class="category-dot" style="background-color: @item.Color;"></span>
+                                        <span class="fw-medium small text-truncate">@item.CategoryName</span>
+                                        @if (item.AlertLevel == BudgetAlertLevel.Exceeded)
+                                        {
+                                            <i class="bi bi-exclamation-octagon-fill text-danger small flex-shrink-0" title="Over monthly limit"></i>
+                                        }
+                                        else if (item.AlertLevel == BudgetAlertLevel.Warning)
+                                        {
+                                            <i class="bi bi-exclamation-triangle-fill text-warning small flex-shrink-0" title="Near monthly limit"></i>
+                                        }
+                                    </div>
+                                    <div class="small text-nowrap">
+                                        <span class="fw-semibold">@item.SpentAmount.ToString("C")</span>
+                                        <span class="text-muted">/ @item.MonthlyLimit.ToString("C")</span>
+                                    </div>
+                                </div>
+                                <div class="progress ct-thin-progress">
+                                    <div class="progress-bar @barClass" style="width: @item.ProgressBarPercent%;"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6 & 7. Recent Expenses Card + Prominent Compare & Download Report Actions -->
+<div class="row g-3 g-lg-4">
+    <!-- 6. Recent Expenses Card -->
+    <div class="col-12 col-lg-7">
+        <div class="card h-100">
+            <div class="card-body p-3 p-sm-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-semibold mb-0">Recent expenses</h2>
+                    <a asp-controller="Expenses" asp-action="Index" class="small fw-medium text-decoration-none">
+                        View all <i class="bi bi-chevron-right small"></i>
+                    </a>
+                </div>
+
+                @if (!Model.RecentExpenses.Any())
+                {
+                    <div class="ct-empty-state py-4 my-auto">
+                        <div class="ct-empty-icon mb-2">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+                        <div class="fw-semibold mb-1">No expenses recorded yet</div>
+                        <p class="text-muted small mb-3">Log your first expense to start seeing insights here.</p>
+                        <a asp-controller="Expenses" asp-action="Create" class="btn btn-primary btn-sm px-3">
+                            <i class="bi bi-plus-lg me-1"></i> Add your first expense
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="ct-recent-list">
+                        @foreach (var expense in Model.RecentExpenses)
+                        {
+                            <a asp-controller="Expenses" asp-action="Edit" asp-route-id="@expense.Id" class="ct-recent-item">
+                                <div class="d-flex align-items-center gap-3 min-w-0">
+                                    <span class="ct-recent-dot" style="background-color: @expense.CategoryColor;"></span>
+                                    <div class="min-w-0">
+                                        <div class="fw-medium text-truncate ct-recent-title">
+                                            @(string.IsNullOrWhiteSpace(expense.Note) ? expense.CategoryName : expense.Note)
+                                        </div>
+                                        <div class="text-muted small">
+                                            @expense.CategoryName &middot; @expense.ExpenseDate.ToString("MMM dd")
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="fw-semibold text-nowrap ms-2 ct-recent-amount">
+                                    @expense.Amount.ToString("C")
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Prominent Compare & Download Report Buttons -->
+    <div class="col-12 col-lg-5">
+        <div class="card h-100">
+            <div class="card-body p-3 p-sm-4 d-flex flex-column justify-content-center">
+                <h2 class="h6 fw-semibold mb-1">Insights &amp; exports</h2>
+                <p class="text-muted small mb-3">
+                    See how your spending shifted or export a PDF report for <span id="actionsMonthLabel">@Model.SelectedMonthLabel</span>.
+                </p>
+                <div class="d-grid gap-2">
+                    <a id="compareBtn"
+                       asp-controller="Dashboard"
+                       asp-action="Compare"
+                       asp-route-month="@Model.SelectedMonthValue"
+                       class="btn btn-primary py-3 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Compare with last month</span>
+                    </a>
+                    <a id="downloadReportBtn"
+                       asp-controller="Reports"
+                       asp-action="Index"
+                       asp-route-month="@Model.SelectedMonthValue"
+                       class="btn btn-outline-primary py-3 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                        <span>Download report</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            // Friendly local time-of-day greeting
+            const greetingEl = document.getElementById('greetingPrefix');
+            if (greetingEl) {
+                const hour = new Date().getHours();
+                greetingEl.textContent = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+            }
+
+            const dataUrl = '@Url.Action("CategorySpendingData", "Dashboard")';
+            const compareBaseUrl = '@Url.Action("Compare", "Dashboard")';
+            const downloadBaseUrl = '@Url.Action("Index", "Reports")';
+            const categoriesUrl = '@Url.Action("Index", "Categories")';
+
+            const monthPicker = document.getElementById('monthPicker');
+            const prevMonthBtn = document.getElementById('prevMonthBtn');
+            const nextMonthBtn = document.getElementById('nextMonthBtn');
+            const activeMonthLabel = document.getElementById('activeMonthLabel');
+            const heroMonthLabel = document.getElementById('heroMonthLabel');
+            const heroMonthTotal = document.getElementById('heroMonthTotal');
+            const vsLastMonthBadge = document.getElementById('vsLastMonthBadge');
+            const vsLastMonthIcon = document.getElementById('vsLastMonthIcon');
+            const vsLastMonthText = document.getElementById('vsLastMonthText');
+            const overallBudgetSection = document.getElementById('overallBudgetSection');
+            const overallBudgetSummary = document.getElementById('overallBudgetSummary');
+            const overallBudgetBar = document.getElementById('overallBudgetBar');
+
+            const chartMonthLabel = document.getElementById('chartMonthLabel');
+            const emptyMonthLabel = document.getElementById('emptyMonthLabel');
+            const actionsMonthLabel = document.getElementById('actionsMonthLabel');
+            const chartLoading = document.getElementById('chartLoading');
+            const chartError = document.getElementById('chartError');
+            const chartEmpty = document.getElementById('chartEmpty');
+            const chartContainer = document.getElementById('chartContainer');
+            const chartCanvas = document.getElementById('categorySpendingChart');
+            const limitsList = document.getElementById('limitsList');
+            const compareBtn = document.getElementById('compareBtn');
+            const downloadReportBtn = document.getElementById('downloadReportBtn');
+
+            const numberFormatter = new Intl.NumberFormat('en-PK', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            let spendingChart = null;
+            let lastLoadedItems = [];
+
+            function formatMoney(amount) {
+                const value = Number(amount) || 0;
+                const sign = value < 0 ? '-' : '';
+                return `${sign}Rs. ${numberFormatter.format(Math.abs(value))}`;
+            }
+
+            function shiftMonth(yyyyMm, delta) {
+                const parts = (yyyyMm || '').split('-');
+                const year = parseInt(parts[0], 10) || new Date().getFullYear();
+                const month = (parseInt(parts[1], 10) || (new Date().getMonth() + 1)) - 1;
+                const d = new Date(Date.UTC(year, month + delta, 1));
+                const nextYear = d.getUTCFullYear();
+                const nextMonth = String(d.getUTCMonth() + 1).padStart(2, '0');
+                return `${nextYear}-${nextMonth}`;
+            }
+
+            function updateHeroCard(data) {
+                const totalSpent = Number(data.totalSpent) || 0;
+                const diff = Number(data.vsLastDiff) || 0;
+                const budget = Number(data.totalMonthlyBudget) || 0;
+
+                activeMonthLabel.textContent = data.monthLabel;
+                heroMonthLabel.textContent = data.monthLabel;
+                heroMonthTotal.textContent = formatMoney(totalSpent);
+                actionsMonthLabel.textContent = data.monthLabel;
+
+                vsLastMonthBadge.className = diff > 0
+                    ? 'ct-trend-badge ct-trend-up'
+                    : diff < 0
+                        ? 'ct-trend-badge ct-trend-down'
+                        : 'ct-trend-badge ct-trend-flat';
+
+                vsLastMonthIcon.className = diff > 0
+                    ? 'bi bi-arrow-up-right'
+                    : diff < 0
+                        ? 'bi bi-arrow-down-right'
+                        : 'bi bi-dash';
+
+                vsLastMonthText.textContent = `${data.vsLastLabel} vs last month`;
+
+                if (budget > 0) {
+                    const pctRaw = (totalSpent / budget) * 100;
+                    const pctRounded = Math.round(pctRaw * 10) / 10;
+                    const barPct = Math.min(100, Math.max(0, Math.round(pctRaw)));
+
+                    overallBudgetSection.classList.remove('d-none');
+                    overallBudgetSummary.textContent = `${pctRounded}% of ${formatMoney(budget)}`;
+                    overallBudgetBar.style.width = `${barPct}%`;
+                    overallBudgetBar.className = `progress-bar ${pctRaw >= 100 ? 'bg-danger' : pctRaw >= 80 ? 'bg-warning' : 'bg-primary'}`;
+                } else {
+                    overallBudgetSection.classList.add('d-none');
+                }
+            }
+
+            function renderLimits(limits) {
+                limitsList.replaceChildren();
+
+                if (!limits || limits.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'ct-empty-state py-4 my-auto';
+
+                    const iconWrap = document.createElement('div');
+                    iconWrap.className = 'ct-empty-icon mb-2';
+                    iconWrap.innerHTML = '<i class="bi bi-sliders"></i>';
+
+                    const title = document.createElement('div');
+                    title.className = 'fw-semibold mb-1';
+                    title.textContent = 'No category limits yet';
+
+                    const desc = document.createElement('p');
+                    desc.className = 'text-muted small mb-3';
+                    desc.textContent = 'Set monthly limits to track how close you are to your budget.';
+
+                    const link = document.createElement('a');
+                    link.href = categoriesUrl;
+                    link.className = 'btn btn-primary btn-sm px-3';
+                    link.innerHTML = '<i class="bi bi-plus-lg me-1"></i> Set up categories';
+
+                    empty.append(iconWrap, title, desc, link);
+                    limitsList.appendChild(empty);
+                    return;
+                }
+
+                limits.forEach(item => {
+                    const isExceeded = item.alertLevel === 'Exceeded';
+                    const isWarning = item.alertLevel === 'Warning';
+                    const barClass = isExceeded ? 'bg-danger' : isWarning ? 'bg-warning' : 'bg-success';
+
+                    const row = document.createElement('div');
+                    row.className = 'ct-limit-row';
+
+                    const top = document.createElement('div');
+                    top.className = 'd-flex justify-content-between align-items-center gap-2 mb-1';
+
+                    const left = document.createElement('div');
+                    left.className = 'd-flex align-items-center gap-2 min-w-0';
+
+                    const dot = document.createElement('span');
+                    dot.className = 'category-dot';
+                    dot.style.backgroundColor = item.color || '#0F9D8A';
+
+                    const name = document.createElement('span');
+                    name.className = 'fw-medium small text-truncate';
+                    name.textContent = item.categoryName;
+
+                    left.append(dot, name);
+
+                    if (isExceeded || isWarning) {
+                        const warnIcon = document.createElement('i');
+                        warnIcon.className = isExceeded
+                            ? 'bi bi-exclamation-octagon-fill text-danger small flex-shrink-0'
+                            : 'bi bi-exclamation-triangle-fill text-warning small flex-shrink-0';
+                        warnIcon.title = isExceeded ? 'Over monthly limit' : 'Near monthly limit';
+                        left.appendChild(warnIcon);
+                    }
+
+                    const right = document.createElement('div');
+                    right.className = 'small text-nowrap';
+
+                    const spentSpan = document.createElement('span');
+                    spentSpan.className = 'fw-semibold';
+                    spentSpan.textContent = formatMoney(item.spentAmount);
+
+                    const limitSpan = document.createElement('span');
+                    limitSpan.className = 'text-muted';
+                    limitSpan.textContent = ` / ${formatMoney(item.monthlyLimit)}`;
+
+                    right.append(spentSpan, limitSpan);
+                    top.append(left, right);
+
+                    const progress = document.createElement('div');
+                    progress.className = 'progress ct-thin-progress';
+
+                    const bar = document.createElement('div');
+                    bar.className = `progress-bar ${barClass}`;
+                    bar.style.width = `${item.progressBarPercent}%`;
+
+                    progress.appendChild(bar);
+                    row.append(top, progress);
+                    limitsList.appendChild(row);
+                });
+            }
+
+            function renderBarChart(items) {
+                lastLoadedItems = items;
+                if (spendingChart) {
+                    spendingChart.destroy();
+                    spendingChart = null;
+                }
+
+                const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                const tickColor = isDark ? '#9CA3AF' : '#6B7280';
+                const subtleGrid = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.06)';
+
+                spendingChart = new Chart(chartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: items.map(i => i.categoryName),
+                        datasets: [{
+                            label: 'Spent',
+                            data: items.map(i => i.total),
+                            backgroundColor: items.map(i => i.color || '#0F9D8A'),
+                            borderRadius: 10,
+                            borderSkipped: false,
+                            maxBarThickness: 44
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                padding: 10,
+                                cornerRadius: 10,
+                                callbacks: {
+                                    label: function (ctx) {
+                                        return ` ${formatMoney(ctx.parsed.y)}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                border: { display: false },
+                                grid: { display: false },
+                                ticks: {
+                                    color: tickColor,
+                                    font: { family: 'Inter, sans-serif', size: 12 }
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: {
+                                    color: subtleGrid,
+                                    drawTicks: false
+                                },
+                                ticks: {
+                                    color: tickColor,
+                                    maxTicksLimit: 5,
+                                    padding: 8,
+                                    font: { family: 'Inter, sans-serif', size: 11 },
+                                    callback: function (value) {
+                                        return formatMoney(value);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            async function loadMonthData(monthValue) {
+                monthPicker.value = monthValue;
+                chartLoading.classList.remove('d-none');
+                chartError.classList.add('d-none');
+                chartEmpty.classList.add('d-none');
+                chartContainer.classList.add('d-none');
+
+                if (compareBtn) {
+                    compareBtn.href = `${compareBaseUrl}?month=${encodeURIComponent(monthValue)}`;
+                }
+                if (downloadReportBtn) {
+                    downloadReportBtn.href = `${downloadBaseUrl}?month=${encodeURIComponent(monthValue)}`;
+                }
+
+                try {
+                    const response = await fetch(`${dataUrl}?month=${encodeURIComponent(monthValue)}`, {
+                        credentials: 'same-origin'
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    chartMonthLabel.textContent = data.monthLabel;
+                    emptyMonthLabel.textContent = data.monthLabel;
+
+                    updateHeroCard(data);
+                    renderLimits(data.categoryLimits);
+
+                    if (!data.items || data.items.length === 0) {
+                        lastLoadedItems = [];
+                        if (spendingChart) {
+                            spendingChart.destroy();
+                            spendingChart = null;
+                        }
+                        chartEmpty.classList.remove('d-none');
+                    } else {
+                        chartContainer.classList.remove('d-none');
+                        renderBarChart(data.items);
+                    }
+                } catch (err) {
+                    console.error('Failed to load dashboard data:', err);
+                    chartError.classList.remove('d-none');
+                } finally {
+                    chartLoading.classList.add('d-none');
+                }
+            }
+
+            prevMonthBtn?.addEventListener('click', () => {
+                loadMonthData(shiftMonth(monthPicker.value, -1));
+            });
+
+            nextMonthBtn?.addEventListener('click', () => {
+                loadMonthData(shiftMonth(monthPicker.value, 1));
+            });
+
+            // Re-render chart colors smoothly when light/dark theme is toggled
+            const observer = new MutationObserver(() => {
+                if (lastLoadedItems.length > 0 && !chartContainer.classList.contains('d-none')) {
+                    renderBarChart(lastLoadedItems);
+                }
+            });
+            observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+
+            loadMonthData(monthPicker.value);
+        })();
+    </script>
+}

@@ -1,0 +1,78 @@
+@model CategoryFormViewModel
+@{
+    var presetColors = new[] { "#198754", "#0d6efd", "#dc3545", "#6f42c1", "#20c997", "#fd7e14", "#d63384", "#6c757d" };
+    var presetIcons = new[]
+    {
+        ("bi-basket", "Food"),
+        ("bi-car-front", "Transport"),
+        ("bi-receipt", "Bills"),
+        ("bi-bag", "Shopping"),
+        ("bi-heart-pulse", "Health"),
+        ("bi-house", "Home"),
+        ("bi-cup-hot", "Coffee"),
+        ("bi-film", "Fun"),
+        ("bi-book", "Education"),
+        ("bi-airplane", "Travel"),
+        ("bi-gift", "Gifts"),
+        ("bi-tag", "Other")
+    };
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label fw-semibold"></label>
+    <input asp-for="Name" class="form-control form-control-lg" placeholder="e.g., Groceries" maxlength="50" autocomplete="off" />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="MonthlyLimit" class="form-label fw-semibold"></label>
+    <div class="input-group input-group-lg">
+        <span class="input-group-text">Rs.</span>
+        <input asp-for="MonthlyLimit" class="form-control" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" />
+    </div>
+    <span asp-validation-for="MonthlyLimit" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Color" class="form-label fw-semibold"></label>
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <input type="color" id="colorPicker" class="form-control form-control-color" value="@(string.IsNullOrWhiteSpace(Model.Color) ? "#0d6efd" : Model.Color)" title="Pick a color" />
+        <input asp-for="Color" id="colorHexInput" class="form-control" placeholder="#0d6efd" maxlength="7" />
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @foreach (var hex in presetColors)
+        {
+            <button type="button"
+                    class="color-swatch-btn @(string.Equals(Model.Color, hex, StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                    style="background-color: @hex;"
+                    data-color="@hex"
+                    aria-label="Select color @hex"></button>
+        }
+    </div>
+    <span asp-validation-for="Color" class="text-danger small"></span>
+</div>
+
+<div class="mb-4">
+    <label asp-for="Icon" class="form-label fw-semibold">Icon <span class="text-muted fw-normal">(optional)</span></label>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        @foreach (var (iconClass, label) in presetIcons)
+        {
+            var isSelected = string.Equals(Model.Icon, iconClass, StringComparison.OrdinalIgnoreCase);
+            <button type="button"
+                    class="btn btn-sm icon-picker-btn @(isSelected ? "btn-primary" : "btn-outline-secondary")"
+                    data-icon="@iconClass"
+                    title="@label"
+                    aria-label="@label">
+                <i class="bi @iconClass"></i>
+            </button>
+        }
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="clearIconBtn" title="Clear icon">
+            None
+        </button>
+    </div>
+    <input asp-for="Icon" id="iconInput" class="form-control" placeholder="e.g., bi-basket (or leave blank)" maxlength="50" />
+    <span asp-validation-for="Icon" class="text-danger small"></span>
+</div>
+

@@ -1,0 +1,272 @@
+@model ExpenseIndexViewModel
+@{
+    ViewData["Title"] = "Expenses";
+}
+
+<!-- Alerts -->
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @message
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["BudgetAlertMessage"] is string budgetAlertMessage)
+{
+    var alertType = TempData["BudgetAlertType"] as string == "danger" ? "danger" : "warning";
+    var alertIcon = alertType == "danger" ? "bi-exclamation-octagon-fill" : "bi-exclamation-triangle-fill";
+    var alertDetail = TempData["BudgetAlertDetail"] as string;
+
+    <div class="alert alert-@alertType alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+        <div class="d-flex align-items-start gap-2">
+            <i class="bi @alertIcon fs-5 mt-1"></i>
+            <div>
+                <div class="fw-semibold">@budgetAlertMessage</div>
+                @if (!string.IsNullOrWhiteSpace(alertDetail))
+                {
+                    <div class="small">@alertDetail</div>
+                }
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (!Model.HasActiveCategories)
+{
+    <div class="alert alert-info rounded-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3" role="alert">
+        <div>
+            <i class="bi bi-info-circle me-1"></i>
+            You don't have any active categories yet. Add categories first so you can log expenses.
+        </div>
+        <a asp-controller="Categories" asp-action="Index" class="btn btn-sm btn-primary flex-shrink-0">
+            Set Up Categories
+        </a>
+    </div>
+}
+
+<!-- Total Hero Summary Card -->
+<div class="card ct-hero-card mb-3">
+    <div class="card-body p-3 p-sm-4 d-flex justify-content-between align-items-center gap-2">
+        <div>
+            <div class="text-muted small fw-medium mb-1">
+                Total spent &middot; @Model.PeriodLabel
+            </div>
+            <div class="ct-hero-amount">@Model.TotalAmount.ToString("C")</div>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-2">
+            <span class="badge rounded-pill px-3 py-2 bg-light text-dark border">
+                @Model.Expenses.Count @(Model.Expenses.Count == 1 ? "expense" : "expenses")
+            </span>
+            <a asp-action="Create" class="btn btn-primary btn-sm px-3 d-none d-md-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-lg"></i>
+                <span>Add Expense</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Sticky Filter Bar: Period Tabs + Search & Filters -->
+<div class="ct-sticky-filter-bar">
+    <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 mb-2">
+        <!-- Period Tabs: Today, This Month, This Year -->
+        <ul class="nav nav-pills nav-fill ct-segmented-tabs flex-grow-1" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link @(Model.Period == "today" ? "active" : "")"
+                   asp-action="Index"
+                   asp-route-period="today"
+                   asp-route-searchNote="@Model.SearchNote"
+                   asp-route-categoryId="@Model.CategoryId">
+                    Today
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(Model.Period == "month" ? "active" : "")"
+                   asp-action="Index"
+                   asp-route-period="month"
+                   asp-route-searchNote="@Model.SearchNote"
+                   asp-route-categoryId="@Model.CategoryId">
+                    This Month
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(Model.Period == "year" ? "active" : "")"
+                   asp-action="Index"
+                   asp-route-period="year"
+                   asp-route-searchNote="@Model.SearchNote"
+                   asp-route-categoryId="@Model.CategoryId">
+                    This Year
+                </a>
+            </li>
+        </ul>
+
+        <!-- Filter Drawer Toggle (Mobile) -->
+        <button class="btn btn-outline-secondary d-md-none d-flex justify-content-between align-items-center py-2"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#expenseFilters"
+                aria-expanded="@(Model.HasActiveFilters ? "true" : "false")"
+                aria-controls="expenseFilters">
+            <span>
+                <i class="bi bi-sliders me-1"></i> Search &amp; Filters
+                @if (Model.HasActiveFilters)
+                {
+                    <span class="badge bg-primary ms-1">Active</span>
+                }
+            </span>
+            <i class="bi bi-chevron-down small"></i>
+        </button>
+    </div>
+
+    <!-- Collapsible Filter Controls -->
+    <div id="expenseFilters" class="collapse @(Model.HasActiveFilters ? "show" : "") d-md-block">
+        <div class="card">
+            <div class="card-body p-3">
+                <form asp-action="Index" method="get">
+                    <input type="hidden" name="period" value="@(Model.Period == "custom" ? "month" : Model.Period)" />
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12 col-md-3">
+                            <label for="searchNote" class="form-label small text-muted fw-medium mb-1">Search Note</label>
+                            <input type="search"
+                                   id="searchNote"
+                                   name="searchNote"
+                                   value="@Model.SearchNote"
+                                   class="form-control"
+                                   placeholder="Coffee, groceries..." />
+                        </div>
+
+                        <div class="col-12 col-md-3">
+                            <label for="categoryId" class="form-label small text-muted fw-medium mb-1">Category</label>
+                            <select id="categoryId" name="categoryId" class="form-select">
+                                <option value="">All Categories</option>
+                                @foreach (var option in Model.CategoryFilterOptions)
+                                {
+                                    <option value="@option.Value" selected="@option.Selected">@option.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-6 col-md-2">
+                            <label for="startDate" class="form-label small text-muted fw-medium mb-1">From</label>
+                            <input type="date"
+                                   id="startDate"
+                                   name="startDate"
+                                   value="@(Model.StartDate?.ToString("yyyy-MM-dd"))"
+                                   class="form-control" />
+                        </div>
+
+                        <div class="col-6 col-md-2">
+                            <label for="endDate" class="form-label small text-muted fw-medium mb-1">To</label>
+                            <input type="date"
+                                   id="endDate"
+                                   name="endDate"
+                                   value="@(Model.EndDate?.ToString("yyyy-MM-dd"))"
+                                   class="form-control" />
+                        </div>
+
+                        <div class="col-12 col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1">Apply</button>
+                            @if (Model.HasActiveFilters)
+                            {
+                                <a asp-action="Index" asp-route-period="month" class="btn btn-outline-secondary" title="Clear filters" aria-label="Clear filters">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Expense Card Rows -->
+@if (!Model.Expenses.Any())
+{
+    <div class="card text-center py-5 px-3">
+        <div class="card-body ct-empty-state mx-auto" style="max-width: 440px;">
+            <div class="ct-empty-icon mb-3">
+                <i class="bi bi-receipt"></i>
+            </div>
+            <h2 class="h5 fw-semibold mb-1">No expenses found</h2>
+            <p class="text-muted small mb-4">
+                @if (Model.HasActiveFilters)
+                {
+                    <span>Try clearing or adjusting your search and filters.</span>
+                }
+                else
+                {
+                    <span>No expenses recorded for <strong>@Model.PeriodLabel</strong> yet.</span>
+                }
+            </p>
+            @if (Model.HasActiveFilters)
+            {
+                <a asp-action="Index" asp-route-period="month" class="btn btn-outline-primary px-4">
+                    Clear Filters
+                </a>
+            }
+            else if (Model.HasActiveCategories)
+            {
+                <a asp-action="Create" class="btn btn-primary px-4">
+                    <i class="bi bi-plus-lg me-1"></i> Add your first expense
+                </a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var expense in Model.Expenses)
+        {
+            <div class="card ct-expense-row-card">
+                <div class="card-body p-3 p-sm-4">
+                    <div class="d-flex justify-content-between align-items-center gap-3">
+                        <!-- Left: Colored Dot + Note/Category + Date -->
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <span class="ct-recent-dot" style="background-color: @expense.CategoryColor; width: 13px; height: 13px;"></span>
+                            <div class="min-w-0">
+                                <div class="fw-semibold text-truncate mb-1">
+                                    @(string.IsNullOrWhiteSpace(expense.Note) ? expense.CategoryName : expense.Note)
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+                                    <span class="category-pill py-0 px-2" style="--category-color: @expense.CategoryColor; font-size: 0.78rem;">
+                                        <span class="category-dot" style="background-color: @expense.CategoryColor; width: 8px; height: 8px;"></span>
+                                        <span>@expense.CategoryName</span>
+                                    </span>
+                                    <span class="text-nowrap">
+                                        <i class="bi bi-calendar3 me-1"></i>@expense.ExpenseDate.ToString("MMM dd, yyyy")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Large Amount + Actions -->
+                        <div class="d-flex flex-column flex-sm-row align-items-end align-items-sm-center gap-2 gap-sm-3 flex-shrink-0">
+                            <div class="ct-expense-amount text-nowrap">
+                                @expense.Amount.ToString("C")
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Edit"
+                                   asp-route-id="@expense.Id"
+                                   class="btn btn-outline-primary ct-icon-action-btn"
+                                   title="Edit expense"
+                                   aria-label="Edit expense">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete"
+                                   asp-route-id="@expense.Id"
+                                   class="btn btn-outline-danger ct-icon-action-btn"
+                                   title="Delete expense"
+                                   aria-label="Delete expense">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

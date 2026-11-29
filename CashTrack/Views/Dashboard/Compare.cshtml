@@ -1,0 +1,371 @@
+@model CompareViewModel
+@{
+    ViewData["Title"] = "Compare Months";
+
+    string GetChangeTextClass(decimal diff) =>
+        diff > 0m ? "text-danger" : diff < 0m ? "text-success" : "text-muted";
+
+    string GetChangeBadgeClass(decimal diff) =>
+        diff > 0m ? "ct-trend-badge ct-trend-up"
+        : diff < 0m ? "ct-trend-badge ct-trend-down"
+        : "ct-trend-badge ct-trend-flat";
+
+    string FormatSignedDifference(decimal diff) =>
+        diff > 0m ? $"+{diff:C}" : diff < 0m ? $"-{Math.Abs(diff):C}" : 0m.ToString("C");
+}
+
+<!-- Header & Month Picker -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="mb-1">
+            <a asp-controller="Dashboard" asp-action="Index" asp-route-month="@Model.SelectedMonthValue" class="text-decoration-none small text-muted">
+                <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+            </a>
+        </div>
+        <h1 class="h4 fw-bold mb-1">Compare Spending</h1>
+        <p class="text-muted small mb-0">
+            <strong>@Model.CurrentMonthLabel</strong> vs. <strong>@Model.PreviousMonthLabel</strong>
+        </p>
+    </div>
+
+    <form asp-action="Compare" method="get" id="compareMonthForm" class="d-flex align-items-center gap-2">
+        <input type="month"
+               id="compareMonthPicker"
+               name="month"
+               value="@Model.SelectedMonthValue"
+               class="form-control"
+               style="min-width: 165px;"
+               aria-label="Select month to compare" />
+        <button type="submit" class="btn btn-primary px-3">Compare</button>
+    </form>
+</div>
+
+<!-- Summary Cards -->
+<div class="row row-cols-1 row-cols-sm-3 g-3 mb-4">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body p-3 p-sm-4">
+                <div class="ct-stat-label">@Model.PreviousMonthLabel</div>
+                <div class="h3 fw-bold mb-1" style="font-variant-numeric: tabular-nums;">@Model.TotalPreviousMonth.ToString("C")</div>
+                <div class="small text-muted">Previous month</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body p-3 p-sm-4">
+                <div class="ct-stat-label">@Model.CurrentMonthLabel</div>
+                <div class="h3 fw-bold mb-1" style="font-variant-numeric: tabular-nums;">@Model.TotalCurrentMonth.ToString("C")</div>
+                <div class="small text-muted">Selected month</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card ct-hero-card h-100">
+            <div class="card-body p-3 p-sm-4">
+                <div class="ct-stat-label">Net Change</div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                    <span class="h3 fw-bold mb-0 @GetChangeTextClass(Model.TotalDifference)" style="font-variant-numeric: tabular-nums;">
+                        @FormatSignedDifference(Model.TotalDifference)
+                    </span>
+                    <span class="@GetChangeBadgeClass(Model.TotalDifference)">
+                        @Model.TotalPercentChangeDisplay
+                    </span>
+                </div>
+                <div class="small text-muted">
+                    @(Model.TotalDifference > 0m ? "Spent more than last month"
+                        : Model.TotalDifference < 0m ? "Spent less than last month"
+                        : "Same as last month")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <div class="card text-center py-5 px-3">
+        <div class="card-body ct-empty-state mx-auto" style="max-width: 460px;">
+            <div class="ct-empty-icon mb-3">
+                <i class="bi bi-bar-chart-line"></i>
+            </div>
+            <h2 class="h5 fw-semibold mb-1">Nothing to compare yet</h2>
+            <p class="text-muted small mb-4">
+                There are no recorded expenses in <strong>@Model.PreviousMonthLabel</strong> or
+                <strong>@Model.CurrentMonthLabel</strong>.
+            </p>
+            <a asp-controller="Expenses" asp-action="Create" class="btn btn-primary px-4">
+                <i class="bi bi-plus-lg me-1"></i> Add your first expense
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Chart.js Grouped Bar Chart -->
+    <div class="card mb-4">
+        <div class="card-body p-3 p-sm-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1 mb-3">
+                <h2 class="h6 fw-semibold mb-0">Category comparison</h2>
+                <span class="small text-muted">@Model.PreviousMonthLabel vs. @Model.CurrentMonthLabel</span>
+            </div>
+
+            <div id="compareChartLoading" class="text-center py-5">
+                <div class="spinner-border text-primary spinner-border-sm" role="status">
+                    <span class="visually-hidden">Loading comparison chart...</span>
+                </div>
+            </div>
+
+            <div id="compareChartError" class="alert alert-danger small rounded-4 d-none" role="alert">
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Unable to load comparison chart data.
+            </div>
+
+            <div id="compareChartContainer" class="dashboard-chart-container d-none" style="height: 340px;">
+                <canvas id="compareGroupedChart" aria-label="Grouped bar chart comparing last month and this month spending by category" role="img"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Table (Horizontally scrollable on phones) -->
+    <div class="card">
+        <div class="card-body p-3 p-sm-4 pb-2">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-2">
+                <div>
+                    <h2 class="h6 fw-semibold mb-0">Category breakdown</h2>
+                    <div class="small text-muted d-md-none">Swipe table horizontally to see all columns</div>
+                </div>
+                <div class="small text-muted">
+                    <span class="text-danger fw-medium me-2"><i class="bi bi-arrow-up-short"></i>Increase</span>
+                    <span class="text-success fw-medium"><i class="bi bi-arrow-down-short"></i>Decrease</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive ct-scroll-table">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Category</th>
+                        <th class="text-end text-nowrap">Last Month</th>
+                        <th class="text-end text-nowrap">This Month</th>
+                        <th class="text-end text-nowrap">Difference</th>
+                        <th class="text-end text-nowrap">% Change</th>
+                    </tr>
+                </thead>
+                <tbody style="font-variant-numeric: tabular-nums;">
+                    @foreach (var item in Model.Items)
+                    {
+                        var diffClass = GetChangeTextClass(item.Difference);
+                        var badgeClass = GetChangeBadgeClass(item.Difference);
+
+                        <tr>
+                            <td class="text-nowrap">
+                                <span class="category-pill" style="--category-color: @item.CategoryColor;">
+                                    <span class="category-dot" style="background-color: @item.CategoryColor;"></span>
+                                    <span>@item.CategoryName</span>
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap text-muted">
+                                @item.PreviousMonthAmount.ToString("C")
+                            </td>
+                            <td class="text-end text-nowrap fw-semibold">
+                                @item.CurrentMonthAmount.ToString("C")
+                            </td>
+                            <td class="text-end text-nowrap fw-semibold @diffClass">
+                                @if (item.Difference > 0m)
+                                {
+                                    <i class="bi bi-arrow-up-short"></i>
+                                }
+                                else if (item.Difference < 0m)
+                                {
+                                    <i class="bi bi-arrow-down-short"></i>
+                                }
+                                @FormatSignedDifference(item.Difference)
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <span class="@badgeClass">@item.PercentChangeDisplay</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light fw-bold" style="font-variant-numeric: tabular-nums;">
+                    <tr>
+                        <td>Total</td>
+                        <td class="text-end text-nowrap">@Model.TotalPreviousMonth.ToString("C")</td>
+                        <td class="text-end text-nowrap">@Model.TotalCurrentMonth.ToString("C")</td>
+                        <td class="text-end text-nowrap @GetChangeTextClass(Model.TotalDifference)">
+                            @FormatSignedDifference(Model.TotalDifference)
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <span class="@GetChangeBadgeClass(Model.TotalDifference)">
+                                @Model.TotalPercentChangeDisplay
+                            </span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const monthPicker = document.getElementById('compareMonthPicker');
+            const monthForm = document.getElementById('compareMonthForm');
+
+            monthPicker?.addEventListener('change', function () {
+                if (monthPicker.value) {
+                    monthForm.submit();
+                }
+            });
+
+            const chartCanvas = document.getElementById('compareGroupedChart');
+            if (!chartCanvas) {
+                return;
+            }
+
+            const dataUrl = '@Url.Action("CompareData", "Dashboard", new { month = Model.SelectedMonthValue })';
+            const loadingEl = document.getElementById('compareChartLoading');
+            const errorEl = document.getElementById('compareChartError');
+            const containerEl = document.getElementById('compareChartContainer');
+
+            const numberFormatter = new Intl.NumberFormat('en-PK', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            let compareChart = null;
+            let cachedData = null;
+
+            function formatMoney(val) {
+                const value = Number(val) || 0;
+                const sign = value < 0 ? '-' : '';
+                return `${sign}Rs. ${numberFormatter.format(Math.abs(value))}`;
+            }
+
+            function renderChart(data) {
+                if (compareChart) {
+                    compareChart.destroy();
+                    compareChart = null;
+                }
+
+                const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                const tickColor = isDark ? '#9CA3AF' : '#6B7280';
+                const subtleGrid = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.06)';
+                const prevBarBg = isDark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(107, 114, 128, 0.35)';
+
+                compareChart = new Chart(chartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: data.items.map(i => i.categoryName),
+                        datasets: [
+                            {
+                                label: data.previousMonthLabel,
+                                data: data.items.map(i => i.previousMonthAmount),
+                                backgroundColor: prevBarBg,
+                                borderRadius: 8,
+                                borderSkipped: false,
+                                maxBarThickness: 34
+                            },
+                            {
+                                label: data.currentMonthLabel,
+                                data: data.items.map(i => i.currentMonthAmount),
+                                backgroundColor: data.items.map(i => i.color || '#0F9D8A'),
+                                borderRadius: 8,
+                                borderSkipped: false,
+                                maxBarThickness: 34
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: tickColor,
+                                    usePointStyle: true,
+                                    boxWidth: 8,
+                                    font: { family: 'Inter, sans-serif', size: 12 }
+                                }
+                            },
+                            tooltip: {
+                                padding: 10,
+                                cornerRadius: 10,
+                                callbacks: {
+                                    label: function (ctx) {
+                                        return ` ${ctx.dataset.label}: ${formatMoney(ctx.parsed.y)}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                border: { display: false },
+                                grid: { display: false },
+                                ticks: {
+                                    color: tickColor,
+                                    font: { family: 'Inter, sans-serif', size: 12 }
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: {
+                                    color: subtleGrid,
+                                    drawTicks: false
+                                },
+                                ticks: {
+                                    color: tickColor,
+                                    maxTicksLimit: 5,
+                                    padding: 8,
+                                    font: { family: 'Inter, sans-serif', size: 11 },
+                                    callback: function (value) {
+                                        return formatMoney(value);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            async function loadCompareChart() {
+                try {
+                    const response = await fetch(dataUrl, { credentials: 'same-origin' });
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    cachedData = await response.json();
+                    containerEl.classList.remove('d-none');
+                    renderChart(cachedData);
+                } catch (err) {
+                    console.error('Failed to load comparison chart:', err);
+                    errorEl.classList.remove('d-none');
+                } finally {
+                    loadingEl.classList.add('d-none');
+                }
+            }
+
+            const observer = new MutationObserver(() => {
+                if (cachedData) {
+                    renderChart(cachedData);
+                }
+            });
+            observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+
+            loadCompareChart();
+        })();
+    </script>
+}
