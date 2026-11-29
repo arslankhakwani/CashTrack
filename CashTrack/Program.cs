@@ -2,6 +2,7 @@ using System.Globalization;
 using CashTrack.Data;
 using CashTrack.Models;
 using CashTrack.Services;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +23,14 @@ CultureInfo.DefaultThreadCurrentUICulture = pkrCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure SQL Server (LocalDB in development) and ASP.NET Core Identity
+// Persist Data Protection keys so shared IIS app-pool recycles keep login cookies & anti-forgery tokens valid
+var keysDirectory = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys");
+Directory.CreateDirectory(keysDirectory);
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(keysDirectory))
+    .SetApplicationName("CashTrack");
+
+// Configure SQL Server (LocalDB in development, MonsterASP.NET SQL Server in production)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
@@ -45,6 +53,22 @@ builder.Services.AddScoped<IPdfReportService, PdfReportService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Automatically apply pending EF Core migrations on startup (creates tables on new production DB)
+using (var scope = app.Services.CreateScope())
+{
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    try
+    {
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        dbContext.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "An error occurred while applying EF Core database migrations at startup.");
+        throw;
+    }
+}
 
 // Apply PKR (Rs.) culture on every HTTP request
 app.UseRequestLocalization(new RequestLocalizationOptions
