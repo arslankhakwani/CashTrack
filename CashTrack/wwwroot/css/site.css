@@ -103,6 +103,7 @@ body {
   color: var(--ct-text);
   margin: 0;
   min-height: 100vh;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -366,7 +367,7 @@ a:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(var(--ct-bottomnav-height) + 1.25rem);
+  padding-bottom: calc(var(--ct-bottomnav-height) + env(safe-area-inset-bottom, 0px) + 1.5rem);
 }
 
 @media (min-width: 768px) {
@@ -464,7 +465,7 @@ a:hover {
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--ct-bottomnav-height);
+  height: calc(var(--ct-bottomnav-height) + env(safe-area-inset-bottom, 0px));
   background-color: var(--ct-card-bg);
   border-top: 1px solid var(--ct-border);
   box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
@@ -1521,4 +1522,83 @@ a:hover {
 .ct-danger-check .form-check-input:focus {
   border-color: var(--ct-danger);
   box-shadow: 0 0 0 0.22rem rgba(220, 38, 38, 0.22);
+}
+
+/* ==========================================================================
+   In-App "Add to Home Screen" Banner & Install Guide Modal
+   ========================================================================== */
+
+.ct-install-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--ct-radius-card);
+  background:
+    radial-gradient(circle at top right, var(--ct-primary-soft), transparent 60%),
+    var(--ct-card-bg);
+  border: 1px solid rgba(15, 157, 138, 0.28);
+  box-shadow: var(--ct-shadow-sm);
+}
+
+@media (max-width: 399.98px) {
+  .ct-install-sub {
+    display: none;
+  }
+}
+
+.ct-install-sub {
+  font-size: 0.78rem;
+}
+
+.ct-install-step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background-color: var(--ct-surface-subtle);
+  border: 1px solid var(--ct-border);
+}
+
+.ct-install-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: var(--ct-primary);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ct-install-step-num.ct-step-danger {
+  background-color: var(--ct-danger);
+}
+
+.ct-nav-link-danger {
+  color: var(--ct-danger);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  background-color: rgba(220, 38, 38, 0.06);
+}
+
+.ct-nav-link-danger:hover {
+  background-color: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: var(--ct-danger);
+}
+
+[data-bs-theme="dark"] .ct-nav-link-danger {
+  background-color: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+[data-bs-theme="dark"] .ct-nav-link-danger:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.45);
 }
