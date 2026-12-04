@@ -5,7 +5,20 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>65ec76c2-36cf-4be6-8122-e8fc8300de59</UserSecretsId>
+    <!-- Prevent Web Deploy publish profiles from removing runtime Data Protection keys on the server -->
+    <ExcludeFoldersFromDeployment>App_Data</ExcludeFoldersFromDeployment>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Never package or publish local App_Data keys so deployments do not overwrite production keys -->
+    <Content Remove="App_Data\**" />
+    <None Remove="App_Data\**" />
+    <MsDeploySkipRules Include="SkipDeleteAppData">
+      <ObjectName>dirPath</ObjectName>
+      <AbsolutePath>App_Data</AbsolutePath>
+      <SkipAction>Delete</SkipAction>
+    </MsDeploySkipRules>
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.*" />

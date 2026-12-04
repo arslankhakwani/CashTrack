@@ -9,7 +9,8 @@
         || path.StartsWith("/Identity/Account/Register", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/Identity/Account/ForgotPassword", StringComparison.OrdinalIgnoreCase)
         || path.StartsWith("/Identity/Account/ResetPassword", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/Identity/Account/ResendEmailConfirmation", StringComparison.OrdinalIgnoreCase);
+        || path.StartsWith("/Identity/Account/ResendEmailConfirmation", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith("/Identity/Account/AccountDeleted", StringComparison.OrdinalIgnoreCase);
 
     var isLoginPage = path.StartsWith("/Identity/Account/Login", StringComparison.OrdinalIgnoreCase);
     var isRegisterPage = path.StartsWith("/Identity/Account/Register", StringComparison.OrdinalIgnoreCase);
@@ -36,6 +37,9 @@
         ? "U"
         : char.ToUpperInvariant(displayFullName.Trim()[0]).ToString();
 
+    var isErrorPage = Context.Response.StatusCode >= 400
+        || currentAction.Equals("Error", StringComparison.OrdinalIgnoreCase);
+
     var pageTitle = ViewData["Title"]?.ToString();
     var displayTitle = string.IsNullOrWhiteSpace(pageTitle) ? "CashTrack" : pageTitle;
     var browserTitle = displayTitle.Contains("CashTrack", StringComparison.OrdinalIgnoreCase)
@@ -43,19 +47,84 @@
         : $"{displayTitle} - CashTrack";
 }
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="en" data-bs-theme="light" data-ct-auth="@(isSignedIn ? "true" : "false")" data-ct-error="@(isErrorPage ? "true" : "false")">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>@browserTitle</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0F9D8A" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="CashTrack" />
     <link rel="icon" type="image/svg+xml" href="~/images/logo.svg" asp-append-version="true" />
-    <link rel="apple-touch-icon" href="~/images/logo.svg" asp-append-version="true" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <script>
         (function () {
             var savedTheme = localStorage.getItem('cashtrack-theme');
             if (savedTheme === 'dark' || savedTheme === 'light') {
                 document.documentElement.setAttribute('data-bs-theme', savedTheme);
             }
+
+            if (document.documentElement.getAttribute('data-ct-auth') !== 'true') {
+                return;
+            }
+
+            try {
+                var url = new URL(window.location.href);
+                var hasPwaSource = url.searchParams.get('source') === 'pwa';
+                var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+                    || window.navigator.standalone === true;
+
+                if (!hasPwaSource && !(isStandalone && url.pathname === '/')) {
+                    return;
+                }
+
+                var candidate = (localStorage.getItem('ct_last_page') || '').trim();
+                var target = '/Dashboard';
+
+                if (
+                    candidate.startsWith('/') &&
+                    !candidate.startsWith('//') &&
+                    !candidate.startsWith('/\\') &&
+                    candidate.indexOf('\\') === -1 &&
+                    !/[\r\n]/.test(candidate)
+                ) {
+                    var parsed = new URL(candidate, window.location.origin);
+                    var p = parsed.pathname.toLowerCase();
+                    var excluded = (
+                        !p || p === '/' ||
+                        p === '/identity' || p.startsWith('/identity/') ||
+                        p.indexOf('logout') !== -1 ||
+                        p.indexOf('delete-account') !== -1 ||
+                        p.indexOf('deleteaccount') !== -1 ||
+                        p.indexOf('deletepersonaldata') !== -1 ||
+                        p.startsWith('/reports/export') ||
+                        p.startsWith('/reports/download') ||
+                        p.endsWith('.pdf') ||
+                        p === '/offline.html' ||
+                        p === '/home/error' || p.startsWith('/home/error/') ||
+                        p === '/error' || p.startsWith('/error/')
+                    );
+
+                    if (parsed.origin === window.location.origin && !excluded) {
+                        parsed.searchParams.delete('source');
+                        var q = parsed.searchParams.toString();
+                        target = parsed.pathname + (q ? '?' + q : '');
+                    }
+                }
+
+                url.searchParams.delete('source');
+                var currentQuery = url.searchParams.toString();
+                var currentClean = url.pathname + (currentQuery ? '?' + currentQuery : '');
+
+                if (target !== currentClean) {
+                    window.location.replace(target);
+                } else if (hasPwaSource) {
+                    window.history.replaceState(null, '', currentClean + url.hash);
+                }
+            } catch (_) {}
         })();
     </script>
     <script type="importmap"></script>
@@ -311,6 +380,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/pwa.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

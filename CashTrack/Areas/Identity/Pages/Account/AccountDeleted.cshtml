@@ -1,0 +1,30 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@{
+    ViewData["Title"] = "Account Deleted";
+}
+
+<div class="text-center">
+    <div class="ct-empty-icon mb-3" style="width: 56px; height: 56px;">
+        <i class="bi bi-check2-circle"></i>
+    </div>
+    <p class="text-muted small mb-4">
+        Your CashTrack account and all associated expenses and categories have been permanently deleted.
+    </p>
+
+    <div class="d-grid gap-2">
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+            Back to Home
+        </a>
+        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary">
+            Create a New Account
+        </a>
+    </div>
+</div>
+
+<script>
+    try {
+        localStorage.removeItem('ct_last_page');
+    } catch (_) {}
+</script>
+

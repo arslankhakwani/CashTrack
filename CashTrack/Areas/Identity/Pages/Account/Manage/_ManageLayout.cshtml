@@ -1,0 +1,155 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+
+    var activeTab = ViewData["ManageActiveTab"]?.ToString() ?? string.Empty;
+    var sectionTitle = ViewData["ManageSectionTitle"]?.ToString() ?? ViewData["Title"]?.ToString() ?? "Account Settings";
+    var sectionSubtitle = ViewData["ManageSubtitle"]?.ToString() ?? "Manage your CashTrack account settings.";
+    var sectionIcon = ViewData["ManageSectionIcon"]?.ToString() ?? "bi-gear";
+    var isDangerSection = string.Equals(activeTab, "DeleteAccount", StringComparison.OrdinalIgnoreCase);
+
+    var currentUser = await UserManager.GetUserAsync(User);
+    var fullName = !string.IsNullOrWhiteSpace(currentUser?.FullName)
+        ? currentUser!.FullName
+        : (User.Identity?.Name ?? "User");
+    var email = currentUser?.Email ?? User.Identity?.Name ?? string.Empty;
+    var initial = string.IsNullOrWhiteSpace(fullName)
+        ? "U"
+        : char.ToUpperInvariant(fullName.Trim()[0]).ToString();
+}
+
+<div class="ct-settings-page">
+    <!-- Top Breadcrumb & Hero Identity Strip -->
+    <div class="mb-3">
+        <a asp-area="" asp-controller="Dashboard" asp-action="Index" class="text-decoration-none small text-muted d-inline-flex align-items-center mb-2">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+
+        <div class="card ct-hero-card ct-settings-hero">
+            <div class="card-body p-3 p-sm-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <span class="ct-settings-avatar" aria-hidden="true">@initial</span>
+                        <div class="min-w-0">
+                            <h1 class="h4 fw-bold mb-0 text-truncate">@fullName</h1>
+                            <div class="small text-muted text-truncate">@email</div>
+                        </div>
+                    </div>
+
+                    <span class="ct-account-status-pill">
+                        <span class="ct-status-dot" aria-hidden="true"></span>
+                        <span>Active Account</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Compact Scrollable Pill Rail (< 992px) -->
+    <nav class="ct-settings-mobile-nav d-lg-none mb-3" aria-label="Account settings navigation">
+        <a class="ct-mobile-pill @(activeTab == "Profile" ? "active" : "")" asp-page="./Index">
+            <i class="bi bi-person"></i>
+            <span>Profile</span>
+        </a>
+        <a class="ct-mobile-pill @(activeTab == "Email" ? "active" : "")" asp-page="./Email">
+            <i class="bi bi-envelope"></i>
+            <span>Email</span>
+        </a>
+        <a class="ct-mobile-pill @(activeTab == "Password" ? "active" : "")" asp-page="./ChangePassword">
+            <i class="bi bi-shield-lock"></i>
+            <span>Password</span>
+        </a>
+        <a class="ct-mobile-pill ct-pill-danger @(activeTab == "DeleteAccount" ? "active" : "")" asp-page="./DeleteAccount">
+            <i class="bi bi-trash3"></i>
+            <span>Delete Account</span>
+        </a>
+    </nav>
+
+    <!-- Desktop Two-Column Split: Equal-Height Vertical Settings Menu + Detail Panel -->
+    <div class="row g-3 g-lg-4 align-items-stretch">
+        <div class="col-lg-4 d-none d-lg-flex">
+            <aside class="card ct-settings-sidebar w-100 h-100" aria-label="Account settings navigation">
+                <div class="card-body p-3 d-flex flex-column">
+                    <div>
+                        <div class="ct-settings-group-label">General</div>
+                        <div class="d-flex flex-column gap-1">
+                            <a class="ct-settings-nav-item @(activeTab == "Profile" ? "active" : "")" asp-page="./Index">
+                                <span class="ct-settings-nav-icon">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <span class="min-w-0 flex-grow-1">
+                                    <span class="d-block fw-semibold ct-settings-nav-title">Profile</span>
+                                    <span class="d-block small text-muted text-truncate">Name &amp; contact details</span>
+                                </span>
+                                <i class="bi bi-chevron-right ct-settings-chevron"></i>
+                            </a>
+
+                            <a class="ct-settings-nav-item @(activeTab == "Email" ? "active" : "")" asp-page="./Email">
+                                <span class="ct-settings-nav-icon">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <span class="min-w-0 flex-grow-1">
+                                    <span class="d-block fw-semibold ct-settings-nav-title">Email</span>
+                                    <span class="d-block small text-muted text-truncate">Registered login address</span>
+                                </span>
+                                <i class="bi bi-chevron-right ct-settings-chevron"></i>
+                            </a>
+
+                            <a class="ct-settings-nav-item @(activeTab == "Password" ? "active" : "")" asp-page="./ChangePassword">
+                                <span class="ct-settings-nav-icon">
+                                    <i class="bi bi-shield-lock"></i>
+                                </span>
+                                <span class="min-w-0 flex-grow-1">
+                                    <span class="d-block fw-semibold ct-settings-nav-title">Password</span>
+                                    <span class="d-block small text-muted text-truncate">Security &amp; sign-in</span>
+                                </span>
+                                <i class="bi bi-chevron-right ct-settings-chevron"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-3">
+                        <hr class="mt-0 mb-3 opacity-50" />
+                        <div class="ct-settings-group-label ct-group-danger">Danger Zone</div>
+                        <div class="d-flex flex-column gap-1">
+                            <a class="ct-settings-nav-item ct-nav-danger @(activeTab == "DeleteAccount" ? "active" : "")" asp-page="./DeleteAccount">
+                                <span class="ct-settings-nav-icon ct-icon-danger">
+                                    <i class="bi bi-trash3"></i>
+                                </span>
+                                <span class="min-w-0 flex-grow-1">
+                                    <span class="d-block fw-semibold ct-settings-nav-title">Delete Account</span>
+                                    <span class="d-block small text-muted text-truncate">Erase account &amp; all data</span>
+                                </span>
+                                <i class="bi bi-chevron-right ct-settings-chevron"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <div class="col-12 col-lg-8 d-flex">
+            <div class="card ct-settings-panel w-100 h-100 @(isDangerSection ? "ct-danger-card" : "")">
+                <div class="ct-settings-panel-header @(isDangerSection ? "ct-panel-danger" : "")">
+                    <span class="ct-settings-panel-icon @(isDangerSection ? "ct-icon-danger" : "")" aria-hidden="true">
+                        <i class="bi @sectionIcon"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 class="h5 fw-bold mb-0 @(isDangerSection ? "text-danger" : "")">@sectionTitle</h2>
+                        <p class="small text-muted mb-0">@sectionSubtitle</p>
+                    </div>
+                </div>
+
+                <div class="card-body p-3 p-sm-4 d-flex flex-column">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}
+

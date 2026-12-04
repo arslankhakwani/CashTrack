@@ -110,7 +110,7 @@ public class RegisterModel : PageModel
                    </p>
                    <p style=""font-size:13px;color:#6B7280;"">Start by setting your monthly category limits and tracking your daily spending in Rs.</p>");
 
-            await _signInManager.SignInAsync(user, isPersistent: false);
+            await _signInManager.SignInAsync(user, isPersistent: true);
             return LocalRedirect(returnUrl);
         }
 
