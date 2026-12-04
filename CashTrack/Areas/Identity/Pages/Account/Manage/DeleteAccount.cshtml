@@ -1,0 +1,78 @@
+@page
+@model CashTrack.Areas.Identity.Pages.Account.Manage.DeleteAccountModel
+@{
+    ViewData["Title"] = "Delete Account";
+    ViewData["ManageActiveTab"] = "DeleteAccount";
+    ViewData["ManageSectionTitle"] = "Delete Account";
+    ViewData["ManageSubtitle"] = "Permanently remove your account and all saved financial records.";
+    ViewData["ManageSectionIcon"] = "bi-trash3";
+}
+
+<div class="ct-danger-banner mb-4">
+    <div class="d-flex align-items-start gap-3">
+        <span class="ct-danger-icon" aria-hidden="true">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </span>
+        <div>
+            <h3 class="h6 fw-bold text-danger mb-1">This action cannot be undone</h3>
+            <p class="small text-muted mb-0">
+                Deleting your CashTrack account permanently erases your profile, login credentials,
+                categories, and expense history from our database.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6">
+        <div class="ct-danger-stat">
+            <div class="ct-stat-label">Expenses to Remove</div>
+            <div class="h4 fw-bold mb-0">@Model.ExpenseCount</div>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="ct-danger-stat">
+            <div class="ct-stat-label">Categories to Remove</div>
+            <div class="h4 fw-bold mb-0">@Model.CategoryCount</div>
+        </div>
+    </div>
+</div>
+
+<form id="delete-account-form" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 small" role="alert"></div>
+
+    @if (Model.RequirePassword)
+    {
+        <div class="mb-3">
+            <label asp-for="Input.Password" class="form-label fw-semibold">Confirm Your Password</label>
+            <input asp-for="Input.Password"
+                   class="form-control form-control-lg"
+                   autocomplete="current-password"
+                   placeholder="Enter your current password"
+                   aria-required="true" />
+            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+        </div>
+    }
+
+    <div class="mb-4">
+        <label class="ct-danger-check" asp-for="Input.ConfirmDeletion">
+            <input class="form-check-input mt-1 flex-shrink-0" asp-for="Input.ConfirmDeletion" />
+            <span class="small">
+                I understand that deleting my account will permanently remove my profile,
+                <strong>@Model.CategoryCount</strong> @(Model.CategoryCount == 1 ? "category" : "categories"), and
+                <strong>@Model.ExpenseCount</strong> @(Model.ExpenseCount == 1 ? "expense" : "expenses") with no way to recover them.
+            </span>
+        </label>
+        <span asp-validation-for="Input.ConfirmDeletion" class="text-danger small d-block mt-1"></span>
+    </div>
+
+    <div class="d-grid d-sm-flex justify-content-sm-end mt-auto pt-2">
+        <button id="delete-account-submit" type="submit" class="btn btn-danger btn-lg px-4 py-2 fw-semibold">
+            <i class="bi bi-trash3 me-1"></i> Permanently Delete My Account
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

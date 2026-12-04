@@ -1184,3 +1184,341 @@ a:hover {
   border-color: var(--ct-primary);
   background-color: var(--ct-primary-soft);
 }
+
+/* ==========================================================================
+   Account Settings (/Identity/Account/Manage) & Delete Account Danger Zone
+   ========================================================================== */
+
+.ct-settings-page {
+  width: 100%;
+}
+
+.ct-settings-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--ct-primary), var(--ct-primary-dark));
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(15, 157, 138, 0.28);
+}
+
+.ct-account-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--ct-radius-pill);
+  background-color: var(--ct-primary-soft);
+  color: var(--ct-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ct-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--ct-success);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+}
+
+/* Mobile Horizontal Pill Rail (< 992px) */
+.ct-settings-mobile-nav {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.15rem 0.1rem 0.35rem;
+  scrollbar-width: none;
+}
+
+.ct-settings-mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.ct-mobile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: var(--ct-radius-pill);
+  background-color: var(--ct-card-bg);
+  border: 1px solid var(--ct-border);
+  color: var(--ct-text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--ct-shadow-sm);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.ct-mobile-pill:hover {
+  border-color: var(--ct-primary);
+  color: var(--ct-text);
+}
+
+.ct-mobile-pill.active {
+  background-color: var(--ct-primary);
+  border-color: var(--ct-primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(15, 157, 138, 0.28);
+}
+
+.ct-mobile-pill.ct-pill-danger:not(.active) {
+  color: var(--ct-danger);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+.ct-mobile-pill.ct-pill-danger.active {
+  background-color: var(--ct-danger);
+  border-color: var(--ct-danger);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+}
+
+/* Desktop Vertical Settings Menu & Equal-Height Detail Panel (>= 992px) */
+@media (min-width: 992px) {
+  .ct-settings-sidebar,
+  .ct-settings-panel {
+    min-height: 520px;
+  }
+}
+
+.ct-settings-panel > .card-body > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.ct-settings-group-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ct-text-muted);
+  padding: 0.25rem 0.65rem 0.45rem;
+}
+
+.ct-settings-group-label.ct-group-danger {
+  color: var(--ct-danger);
+  opacity: 0.85;
+}
+
+.ct-settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ct-text);
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.ct-settings-nav-item:hover {
+  background-color: var(--ct-surface-subtle);
+  color: var(--ct-text);
+}
+
+.ct-settings-nav-item.active {
+  background-color: var(--ct-primary-soft);
+  border-color: rgba(15, 157, 138, 0.28);
+  color: var(--ct-primary);
+}
+
+.ct-settings-nav-item.active .ct-settings-nav-title {
+  color: var(--ct-primary);
+}
+
+.ct-settings-nav-item.ct-nav-danger:hover:not(.active) {
+  background-color: rgba(220, 38, 38, 0.06);
+}
+
+.ct-settings-nav-item.ct-nav-danger.active {
+  background-color: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.32);
+  color: var(--ct-danger);
+}
+
+.ct-settings-nav-item.ct-nav-danger .ct-settings-nav-title {
+  color: var(--ct-danger);
+}
+
+.ct-settings-nav-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: var(--ct-surface-subtle);
+  color: var(--ct-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ct-settings-nav-item.active .ct-settings-nav-icon {
+  background-color: var(--ct-primary);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(15, 157, 138, 0.28);
+}
+
+.ct-settings-nav-icon.ct-icon-danger {
+  background-color: rgba(220, 38, 38, 0.1);
+  color: var(--ct-danger);
+}
+
+.ct-settings-nav-item.ct-nav-danger.active .ct-settings-nav-icon {
+  background-color: var(--ct-danger);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
+}
+
+.ct-settings-nav-title {
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+
+.ct-settings-chevron {
+  font-size: 0.85rem;
+  color: var(--ct-text-muted);
+  opacity: 0.45;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.ct-settings-nav-item:hover .ct-settings-chevron,
+.ct-settings-nav-item.active .ct-settings-chevron {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* Right Detail Panel Header */
+.ct-settings-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--ct-border);
+  background-color: var(--ct-surface-subtle);
+  border-top-left-radius: var(--ct-radius-card);
+  border-top-right-radius: var(--ct-radius-card);
+}
+
+@media (min-width: 576px) {
+  .ct-settings-panel-header {
+    padding: 1.25rem 1.5rem;
+  }
+}
+
+.ct-settings-panel-header.ct-panel-danger {
+  background-color: rgba(220, 38, 38, 0.05);
+  border-bottom-color: rgba(220, 38, 38, 0.2);
+}
+
+[data-bs-theme="dark"] .ct-settings-panel-header.ct-panel-danger {
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.ct-settings-panel-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: var(--ct-primary-soft);
+  color: var(--ct-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.ct-settings-panel-icon.ct-icon-danger {
+  background-color: rgba(220, 38, 38, 0.14);
+  color: var(--ct-danger);
+}
+
+.ct-settings-callout {
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background-color: var(--ct-surface-subtle);
+  border: 1px solid var(--ct-border);
+}
+
+.ct-danger-card {
+  border-color: rgba(220, 38, 38, 0.35) !important;
+}
+
+.ct-danger-banner {
+  background-color: rgba(220, 38, 38, 0.07);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+[data-bs-theme="dark"] .ct-danger-banner {
+  background-color: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.ct-danger-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: rgba(220, 38, 38, 0.14);
+  color: var(--ct-danger);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.ct-danger-stat {
+  background-color: var(--ct-surface-subtle);
+  border: 1px solid var(--ct-border);
+  border-radius: 12px;
+  padding: 0.85rem;
+  text-align: center;
+}
+
+.ct-danger-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--ct-radius-control);
+  background-color: var(--ct-surface-subtle);
+  border: 1px solid var(--ct-border);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ct-danger-check:has(.form-check-input:checked) {
+  border-color: rgba(220, 38, 38, 0.55);
+  background-color: rgba(220, 38, 38, 0.06);
+}
+
+[data-bs-theme="dark"] .ct-danger-check:has(.form-check-input:checked) {
+  background-color: rgba(239, 68, 68, 0.12);
+}
+
+.ct-danger-check .form-check-input:checked {
+  background-color: var(--ct-danger);
+  border-color: var(--ct-danger);
+}
+
+.ct-danger-check .form-check-input:focus {
+  border-color: var(--ct-danger);
+  box-shadow: 0 0 0 0.22rem rgba(220, 38, 38, 0.22);
+}

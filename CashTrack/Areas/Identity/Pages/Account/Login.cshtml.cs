@@ -35,9 +35,6 @@ public class LoginModel : PageModel
         [Required(ErrorMessage = "Password is required.")]
         [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
-
-        [Display(Name = "Remember me")]
-        public bool RememberMe { get; set; }
     }
 
     public async Task OnGetAsync(string? returnUrl = null)
@@ -57,17 +54,21 @@ public class LoginModel : PageModel
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
-        returnUrl ??= Url.Content("~/");
+        returnUrl = !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? returnUrl
+            : Url.Content("~/");
 
         if (!ModelState.IsValid)
         {
+            ReturnUrl = returnUrl;
             return Page();
         }
 
+        // Always issue a persistent 14-day cookie so the session survives closing the app
         var result = await _signInManager.PasswordSignInAsync(
             Input.Email.Trim(),
             Input.Password,
-            Input.RememberMe,
+            isPersistent: true,
             lockoutOnFailure: false);
 
         if (result.Succeeded)
