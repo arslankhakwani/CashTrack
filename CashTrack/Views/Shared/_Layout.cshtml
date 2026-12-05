@@ -268,13 +268,6 @@
                     </div>
 
                     <div class="d-flex align-items-center gap-2">
-                        <button type="button"
-                                class="ct-theme-btn d-none"
-                                data-pwa-install-btn
-                                aria-label="Install CashTrack app"
-                                title="Add CashTrack to Home Screen / Install App">
-                            <i class="bi bi-download"></i>
-                        </button>
                         <button type="button" class="ct-theme-btn" data-theme-toggle aria-label="Toggle dark mode" title="Toggle theme">
                             <i class="bi bi-moon-stars" data-theme-icon></i>
                         </button>
@@ -290,21 +283,6 @@
 
                 <!-- Page Content -->
                 <main role="main" class="ct-content">
-                    <div id="pwaInstallBanner" class="ct-install-banner d-none mb-3" role="region" aria-label="Add CashTrack to Home Screen">
-                        <div class="d-flex align-items-center gap-3 min-w-0">
-                            <img src="~/images/logo.svg" alt="" width="40" height="40" class="rounded-3 shadow-sm flex-shrink-0" asp-append-version="true" />
-                            <div class="min-w-0">
-                                <div class="fw-semibold small text-truncate">Add CashTrack to Home Screen</div>
-                                <div class="text-muted ct-install-sub text-truncate">Launch full-screen anytime like a native app.</div>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                            <button type="button" class="btn btn-primary btn-sm px-3" data-pwa-install-trigger>
-                                <i class="bi bi-plus-lg me-1"></i>Add
-                            </button>
-                            <button type="button" class="btn-close btn-sm" data-pwa-install-dismiss aria-label="Dismiss"></button>
-                        </div>
-                    </div>
                     @RenderBody()
                 </main>
             </div>
@@ -391,6 +369,211 @@
                 </div>
             </div>
         </div>
+
+        <!-- Platform-Aware Add to Home Screen / Install App Guide Modal (only for signed-in app shell) -->
+        <div class="modal fade" id="pwaInstallModal" tabindex="-1" aria-labelledby="pwaInstallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border">
+                    <div class="modal-header border-bottom py-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="~/images/logo.svg" alt="" width="30" height="30" class="rounded-3" asp-append-version="true" />
+                            <h2 class="modal-title h6 fw-bold mb-0" id="pwaInstallModalLabel">Install CashTrack App</h2>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-3 p-sm-4">
+                        <p class="small text-muted mb-3">
+                            Add CashTrack to your device for quick one-tap, full-screen access:
+                        </p>
+
+                        <!-- iPhone / iPad Safari Steps -->
+                        <div class="d-flex flex-column gap-2 d-none" data-pwa-guide="ios">
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num">1</span>
+                                <div class="small">
+                                    Tap the <strong>Share</strong> icon <i class="bi bi-box-arrow-up text-primary mx-1"></i> in Safari's bottom toolbar.
+                                </div>
+                            </div>
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num">2</span>
+                                <div class="small">
+                                    Scroll down and tap <strong>Add to Home Screen</strong> <i class="bi bi-plus-square text-primary mx-1"></i>, then tap <strong>Add</strong>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- iPhone / iPad Non-Safari Browsers (Chrome / Firefox) -->
+                        <div class="d-flex flex-column gap-2 d-none" data-pwa-guide="ios-other">
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num">1</span>
+                                <div class="small">
+                                    Open <strong>cashtrack.runasp.net</strong> in <strong>Safari</strong> on your iPhone or iPad to add it to your Home Screen.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Android Browser Steps -->
+                        <div class="d-flex flex-column gap-2 d-none" data-pwa-guide="android">
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num">1</span>
+                                <div class="small">
+                                    Tap the browser menu <i class="bi bi-three-dots-vertical text-primary mx-1"></i> in the top-right corner.
+                                </div>
+                            </div>
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num">2</span>
+                                <div class="small">
+                                    Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>, then tap <strong>Install</strong>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Laptop / Desktop Steps -->
+                        <div class="d-flex flex-column gap-2 d-none" data-pwa-guide="desktop">
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num">1</span>
+                                <div class="small">
+                                    Click the <strong>Install app</strong> icon <i class="bi bi-display text-primary mx-1"></i> on the right side of your browser address bar.
+                                </div>
+                            </div>
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num">2</span>
+                                <div class="small">
+                                    Or open the browser menu (<strong>⋮</strong> / <strong>⋯</strong>) → <strong>Apps</strong> / <strong>Install CashTrack</strong>, then click <strong>Install</strong>.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top py-2 d-flex justify-content-between">
+                        <button type="button" class="btn btn-primary btn-sm px-4" data-pwa-guide-dismiss-btn data-bs-dismiss="modal">Got it</button>
+                        <button type="button" class="btn btn-primary btn-sm px-3 d-none" data-pwa-ios-added-btn>
+                            <i class="bi bi-check2 me-1"></i>I've added it
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- App Installed Confirmation Dialog (Laptop / Android native install) -->
+        <div class="modal fade" id="pwaInstalledModal" tabindex="-1" aria-labelledby="pwaInstalledModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content rounded-4 border text-center">
+                    <div class="modal-body p-4">
+                        <div class="ct-empty-icon mb-3" style="width: 56px; height: 56px;">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+                        <h2 class="h5 fw-bold mb-2" id="pwaInstalledModalLabel">App Installed!</h2>
+                        <p class="small text-muted mb-4">
+                            <strong>CashTrack</strong> has been added to your home screen. You can open it anytime directly like an app.
+                        </p>
+                        <button type="button" class="btn btn-primary w-100" data-bs-dismiss="modal">Done</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Uninstall App Guide Modal -->
+        <div class="modal fade" id="pwaReinstallModal" tabindex="-1" aria-labelledby="pwaReinstallModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border ct-danger-card">
+                    <div class="modal-header border-bottom py-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="ct-danger-icon" style="width: 34px; height: 34px; font-size: 1rem;" aria-hidden="true">
+                                <i class="bi bi-trash3"></i>
+                            </span>
+                            <h2 class="modal-title h6 fw-bold text-danger mb-0" id="pwaReinstallModalLabel">Uninstall CashTrack App</h2>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-3 p-sm-4">
+                        <p class="small text-muted mb-3">
+                            <strong>CashTrack</strong> is currently installed on this browser. Follow these steps to uninstall it:
+                        </p>
+
+                        <!-- Microsoft Edge (PC) -->
+                        <div class="d-flex flex-column gap-2 d-none" data-pwa-reinstall-guide="edge">
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num ct-step-danger">1</span>
+                                <div class="small flex-grow-1">
+                                    Copy <code>edge://apps</code> and paste it into a new Edge tab address bar.
+                                    <div class="mt-2">
+                                        <button type="button" class="btn btn-outline-danger btn-sm" data-pwa-copy-url="edge://apps">
+                                            <i class="bi bi-clipboard me-1"></i>Copy edge://apps
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num ct-step-danger">2</span>
+                                <div class="small">
+                                    Find <strong>CashTrack</strong> → click <strong>⋯</strong> → <strong>Uninstall</strong>.
+                                </div>
+                            </div>
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num ct-step-danger">3</span>
+                                <div class="small">
+                                    Return here and click <strong>Refresh Page</strong> below.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Google Chrome (PC) -->
+                        <div class="d-flex flex-column gap-2 d-none" data-pwa-reinstall-guide="chrome">
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num ct-step-danger">1</span>
+                                <div class="small flex-grow-1">
+                                    Copy <code>chrome://apps</code> and paste it into a new Chrome tab address bar.
+                                    <div class="mt-2">
+                                        <button type="button" class="btn btn-outline-danger btn-sm" data-pwa-copy-url="chrome://apps">
+                                            <i class="bi bi-clipboard me-1"></i>Copy chrome://apps
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num ct-step-danger">2</span>
+                                <div class="small">
+                                    Right-click <strong>CashTrack</strong> → click <strong>Remove from Chrome</strong> (or Uninstall).
+                                </div>
+                            </div>
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num ct-step-danger">3</span>
+                                <div class="small">
+                                    Return here and click <strong>Refresh Page</strong> below.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- iPhone / iPad -->
+                        <div class="d-flex flex-column gap-2 d-none" data-pwa-reinstall-guide="ios">
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num ct-step-danger">1</span>
+                                <div class="small">
+                                    Press and hold the <strong>CashTrack</strong> icon on your Home Screen.
+                                </div>
+                            </div>
+                            <div class="ct-install-step">
+                                <span class="ct-install-step-num ct-step-danger">2</span>
+                                <div class="small">
+                                    Tap <strong>Remove App</strong>, then tap <strong>Delete App</strong>.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top py-2 d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-danger btn-sm px-3 d-none" data-pwa-ios-removed-btn>
+                                <i class="bi bi-check2 me-1"></i>I've removed it
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm px-3" data-pwa-refresh-btn onclick="window.location.reload()">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Refresh Page
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     }
     else
     {
@@ -403,13 +586,6 @@
                 </a>
 
                 <div class="d-flex align-items-center gap-2">
-                    <button type="button"
-                            class="ct-theme-btn d-none"
-                            data-pwa-install-btn
-                            aria-label="Install CashTrack app"
-                            title="Add CashTrack to Home Screen / Install App">
-                        <i class="bi bi-download"></i>
-                    </button>
                     <button type="button" class="ct-theme-btn" data-theme-toggle aria-label="Toggle dark mode" title="Toggle theme">
                         <i class="bi bi-moon-stars" data-theme-icon></i>
                     </button>
@@ -420,21 +596,6 @@
         </header>
 
         <main role="main" class="container py-4">
-            <div id="pwaInstallBanner" class="ct-install-banner d-none mb-3" role="region" aria-label="Add CashTrack to Home Screen">
-                <div class="d-flex align-items-center gap-3 min-w-0">
-                    <img src="~/images/logo.svg" alt="" width="40" height="40" class="rounded-3 shadow-sm flex-shrink-0" asp-append-version="true" />
-                    <div class="min-w-0">
-                        <div class="fw-semibold small text-truncate">Add CashTrack to Home Screen</div>
-                        <div class="text-muted ct-install-sub text-truncate">Launch full-screen anytime like a native app.</div>
-                    </div>
-                </div>
-                <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                    <button type="button" class="btn btn-primary btn-sm px-3" data-pwa-install-trigger>
-                        <i class="bi bi-plus-lg me-1"></i>Add
-                    </button>
-                    <button type="button" class="btn-close btn-sm" data-pwa-install-dismiss aria-label="Dismiss"></button>
-                </div>
-            </div>
             @RenderBody()
         </main>
 
@@ -444,209 +605,6 @@
             </div>
         </footer>
     }
-
-    <!-- Platform-Aware Add to Home Screen / Install App Guide Modal -->
-    <div class="modal fade" id="pwaInstallModal" tabindex="-1" aria-labelledby="pwaInstallModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border">
-                <div class="modal-header border-bottom py-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <img src="~/images/logo.svg" alt="" width="30" height="30" class="rounded-3" asp-append-version="true" />
-                        <h2 class="modal-title h6 fw-bold mb-0" id="pwaInstallModalLabel">Install CashTrack App</h2>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-3 p-sm-4">
-                    <p class="small text-muted mb-3">
-                        Add CashTrack to your device for quick one-tap, full-screen access:
-                    </p>
-
-                    <!-- iPhone / iPad Safari Steps -->
-                    <div class="d-flex flex-column gap-2 d-none" data-pwa-guide="ios">
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num">1</span>
-                            <div class="small">
-                                Tap the <strong>Share</strong> icon <i class="bi bi-box-arrow-up text-primary mx-1"></i> in Safari's bottom toolbar.
-                            </div>
-                        </div>
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num">2</span>
-                            <div class="small">
-                                Scroll down and tap <strong>Add to Home Screen</strong> <i class="bi bi-plus-square text-primary mx-1"></i>, then tap <strong>Add</strong>.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Android Browser Steps -->
-                    <div class="d-flex flex-column gap-2 d-none" data-pwa-guide="android">
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num">1</span>
-                            <div class="small">
-                                Tap the browser menu <i class="bi bi-three-dots-vertical text-primary mx-1"></i> in the top-right corner.
-                            </div>
-                        </div>
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num">2</span>
-                            <div class="small">
-                                Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>, then tap <strong>Install</strong>.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Laptop / Desktop Steps -->
-                    <div class="d-flex flex-column gap-2 d-none" data-pwa-guide="desktop">
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num">1</span>
-                            <div class="small">
-                                Click the <strong>Install app</strong> icon <i class="bi bi-display text-primary mx-1"></i> on the right side of your browser address bar.
-                            </div>
-                        </div>
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num">2</span>
-                            <div class="small">
-                                Or open the browser menu (<strong>⋮</strong> / <strong>⋯</strong>) → <strong>Apps</strong> / <strong>Install CashTrack</strong>, then click <strong>Install</strong>.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer border-top py-2">
-                    <button type="button" class="btn btn-primary btn-sm px-4" data-bs-dismiss="modal">Got it</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- App Installed Confirmation Dialog -->
-    <div class="modal fade" id="pwaInstalledModal" tabindex="-1" aria-labelledby="pwaInstalledModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content rounded-4 border text-center">
-                <div class="modal-body p-4">
-                    <div class="ct-empty-icon mb-3" style="width: 56px; height: 56px;">
-                        <i class="bi bi-check2-circle"></i>
-                    </div>
-                    <h2 class="h5 fw-bold mb-2" id="pwaInstalledModalLabel">App Installed!</h2>
-                    <p class="small text-muted mb-4">
-                        <strong>CashTrack</strong> has been added to your home screen. You can open it anytime directly like an app.
-                    </p>
-                    <button type="button" class="btn btn-primary w-100" data-bs-dismiss="modal">Done</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Uninstall App Guide Modal -->
-    <div class="modal fade" id="pwaReinstallModal" tabindex="-1" aria-labelledby="pwaReinstallModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border ct-danger-card">
-                <div class="modal-header border-bottom py-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="ct-danger-icon" style="width: 34px; height: 34px; font-size: 1rem;" aria-hidden="true">
-                            <i class="bi bi-trash3"></i>
-                        </span>
-                        <h2 class="modal-title h6 fw-bold text-danger mb-0" id="pwaReinstallModalLabel">Uninstall CashTrack App</h2>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-3 p-sm-4">
-                    <p class="small text-muted mb-3">
-                        <strong>CashTrack</strong> is currently installed on this browser. Follow these steps to uninstall it:
-                    </p>
-
-                    <!-- Microsoft Edge (PC) -->
-                    <div class="d-flex flex-column gap-2 d-none" data-pwa-reinstall-guide="edge">
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">1</span>
-                            <div class="small flex-grow-1">
-                                Copy <code>edge://apps</code> and paste it into a new Edge tab address bar.
-                                <div class="mt-2">
-                                    <button type="button" class="btn btn-outline-danger btn-sm" data-pwa-copy-url="edge://apps">
-                                        <i class="bi bi-clipboard me-1"></i>Copy edge://apps
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">2</span>
-                            <div class="small">
-                                Find <strong>CashTrack</strong> → click <strong>⋯</strong> → <strong>Uninstall</strong>.
-                            </div>
-                        </div>
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">3</span>
-                            <div class="small">
-                                Return here and click <strong>Refresh Page</strong> below.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Google Chrome (PC) -->
-                    <div class="d-flex flex-column gap-2 d-none" data-pwa-reinstall-guide="chrome">
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">1</span>
-                            <div class="small flex-grow-1">
-                                Copy <code>chrome://apps</code> and paste it into a new Chrome tab address bar.
-                                <div class="mt-2">
-                                    <button type="button" class="btn btn-outline-danger btn-sm" data-pwa-copy-url="chrome://apps">
-                                        <i class="bi bi-clipboard me-1"></i>Copy chrome://apps
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">2</span>
-                            <div class="small">
-                                Right-click <strong>CashTrack</strong> → click <strong>Remove from Chrome</strong> (or Uninstall).
-                            </div>
-                        </div>
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">3</span>
-                            <div class="small">
-                                Return here and click <strong>Refresh Page</strong> below.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Android -->
-                    <div class="d-flex flex-column gap-2 d-none" data-pwa-reinstall-guide="android">
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">1</span>
-                            <div class="small">
-                                Press and hold the <strong>CashTrack</strong> icon on your Home Screen or App Drawer and tap <strong>Uninstall</strong>.
-                            </div>
-                        </div>
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">2</span>
-                            <div class="small">
-                                Return here and tap <strong>Refresh Page</strong> below.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- iPhone / iPad -->
-                    <div class="d-flex flex-column gap-2 d-none" data-pwa-reinstall-guide="ios">
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">1</span>
-                            <div class="small">
-                                Touch and hold <strong>CashTrack</strong> on your Home Screen → tap <strong>Remove App</strong> / <strong>Delete Bookmark</strong>.
-                            </div>
-                        </div>
-                        <div class="ct-install-step">
-                            <span class="ct-install-step-num ct-step-danger">2</span>
-                            <div class="small">
-                                Return here and tap <strong>Refresh Page</strong> below.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer border-top py-2 d-flex justify-content-between">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary btn-sm px-3" onclick="window.location.reload()">
-                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh Page
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

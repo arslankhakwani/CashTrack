@@ -1525,33 +1525,8 @@ a:hover {
 }
 
 /* ==========================================================================
-   In-App "Add to Home Screen" Banner & Install Guide Modal
+   Install & Uninstall Guide Modals
    ========================================================================== */
-
-.ct-install-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.7rem;
-  padding: 0.7rem 0.9rem;
-  border-radius: var(--ct-radius-card);
-  background:
-    radial-gradient(circle at top right, var(--ct-primary-soft), transparent 60%),
-    var(--ct-card-bg);
-  border: 1px solid rgba(15, 157, 138, 0.28);
-  box-shadow: var(--ct-shadow-sm);
-}
-
-@media (max-width: 399.98px) {
-  .ct-install-sub {
-    display: none;
-  }
-}
-
-.ct-install-sub {
-  font-size: 0.78rem;
-}
 
 .ct-install-step {
   display: flex;

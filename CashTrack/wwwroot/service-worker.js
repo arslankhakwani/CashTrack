@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v3';
 const CACHE_NAME = `cashtrack-static-${CACHE_VERSION}`;
 
 const REQUIRED_PRECACHE_URLS = [

@@ -1,20 +1,24 @@
-// CashTrack PWA: service worker registration, last-page tracking, login returnUrl wiring, and Add/Reinstall App UI
+// CashTrack PWA: service worker registration, last-page tracking, login returnUrl wiring, and Add/Uninstall App UI
 (function () {
     const LAST_PAGE_KEY = 'ct_last_page';
-    const BANNER_DISMISSED_KEY = 'ct_pwa_banner_dismissed_at';
     const INSTALLED_STATE_KEY = 'ct_pwa_installed';
-    const BANNER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+    const IOS_ADDED_KEY = 'ct_ios_added';
 
     let deferredInstallPrompt = window.__ctDeferredInstallPrompt || null;
     let installedDialogShown = false;
     let installedFallbackTimer = null;
     let reinstallCheckTimer = null;
+    let iosAddedMemoryFallback = false;
 
     function isStandaloneMode() {
-        return (
-            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-            window.navigator.standalone === true
-        );
+        try {
+            return (
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                window.navigator.standalone === true
+            );
+        } catch (_) {
+            return window.navigator.standalone === true;
+        }
     }
 
     function isIosDevice() {
@@ -23,6 +27,16 @@
             /iPad|iPhone|iPod/i.test(ua) ||
             (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1)
         );
+    }
+
+    function isIosSafari() {
+        if (!isIosDevice()) {
+            return false;
+        }
+        const ua = window.navigator.userAgent || '';
+        const hasSafari = /Safari/i.test(ua);
+        const isOtherIosBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo|GSA|FBAN|FBAV|Instagram/i.test(ua);
+        return hasSafari && !isOtherIosBrowser;
     }
 
     function isAndroidDevice() {
@@ -35,7 +49,7 @@
 
     function getInstallPlatform() {
         if (isIosDevice()) {
-            return 'ios';
+            return isIosSafari() ? 'ios' : 'ios-other';
         }
         if (isAndroidDevice()) {
             return 'android';
@@ -46,9 +60,6 @@
     function getReinstallPlatform() {
         if (isIosDevice()) {
             return 'ios';
-        }
-        if (isAndroidDevice()) {
-            return 'android';
         }
         return isEdgeBrowser() ? 'edge' : 'chrome';
     }
@@ -71,16 +82,24 @@
         } catch (_) {}
     }
 
-    function isBannerInCooldown() {
+    function isIosAdded() {
         try {
-            const raw = window.localStorage.getItem(BANNER_DISMISSED_KEY);
-            if (!raw) {
-                return false;
-            }
-            const dismissedAt = parseInt(raw, 10);
-            return !Number.isNaN(dismissedAt) && (Date.now() - dismissedAt) < BANNER_COOLDOWN_MS;
+            return window.localStorage.getItem(IOS_ADDED_KEY) === '1';
         } catch (_) {
-            return false;
+            return iosAddedMemoryFallback;
+        }
+    }
+
+    function setIosAdded(added) {
+        iosAddedMemoryFallback = Boolean(added);
+        try {
+            if (added) {
+                window.localStorage.setItem(IOS_ADDED_KEY, '1');
+            } else {
+                window.localStorage.removeItem(IOS_ADDED_KEY);
+            }
+        } catch (_) {
+            // Fallback to in-memory flag if localStorage is blocked
         }
     }
 
@@ -100,8 +119,8 @@
         });
     }
 
-    function showReinstallButtons() {
-        if (isStandaloneMode()) {
+    function showReinstallButtons(allowInStandalone) {
+        if (isAndroidDevice() || (!allowInStandalone && isStandaloneMode())) {
             hideReinstallButtons();
             return;
         }
@@ -115,10 +134,6 @@
         document.querySelectorAll('[data-pwa-install-btn]').forEach((btn) => {
             btn.classList.add('d-none');
         });
-        const banner = document.getElementById('pwaInstallBanner');
-        if (banner) {
-            banner.classList.add('d-none');
-        }
     }
 
     function showInstallButtons() {
@@ -146,13 +161,44 @@
             reinstallCheckTimer = null;
         }
 
-        setMarkedInstalled(false);
-        showInstallButtons();
-
-        const banner = document.getElementById('pwaInstallBanner');
-        if (banner && !isBannerInCooldown()) {
-            banner.classList.remove('d-none');
+        if (!isAndroidDevice()) {
+            setMarkedInstalled(false);
         }
+        showInstallButtons();
+    }
+
+    // iOS Safari Option B: sync the More/sidebar menu item without showing any automatic pop-ups
+    function syncIosInstallState() {
+        try {
+            if (!isIosDevice()) {
+                return;
+            }
+
+            const standalone = isStandaloneMode();
+
+            // Installed iOS Home Screen app: always show "Uninstall App"
+            if (standalone) {
+                hideAllInstallUi();
+                showReinstallButtons(true);
+                return;
+            }
+
+            // Non-Safari iOS browsers (Chrome, Firefox, etc.): always show "Add to Home Screen"
+            if (!isIosSafari()) {
+                hideReinstallButtons();
+                showInstallButtons();
+                return;
+            }
+
+            // Normal Safari tab: use user-confirmed ct_ios_added flag
+            if (isIosAdded()) {
+                hideAllInstallUi();
+                showReinstallButtons(false);
+            } else {
+                hideReinstallButtons();
+                showInstallButtons();
+            }
+        } catch (_) {}
     }
 
     function openInstallGuideModal() {
@@ -166,10 +212,26 @@
             block.classList.toggle('d-none', block.getAttribute('data-pwa-guide') !== platform);
         });
 
+        // Show "I've added it" only in a normal iOS Safari tab when not yet marked added
+        const showIosAddedBtn = isIosSafari() && !isStandaloneMode() && !isIosAdded();
+        const iosAddedBtn = modalEl.querySelector('[data-pwa-ios-added-btn]');
+        const dismissBtn = modalEl.querySelector('[data-pwa-guide-dismiss-btn]');
+        if (iosAddedBtn) {
+            iosAddedBtn.classList.toggle('d-none', !showIosAddedBtn);
+        }
+        if (dismissBtn) {
+            dismissBtn.classList.toggle('btn-outline-secondary', showIosAddedBtn);
+            dismissBtn.classList.toggle('btn-primary', !showIosAddedBtn);
+        }
+
         window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
 
     function openReinstallModal() {
+        if (isAndroidDevice()) {
+            return;
+        }
+
         closeMobileMoreSheetIfOpen();
 
         const modalEl = document.getElementById('pwaReinstallModal');
@@ -181,6 +243,20 @@
         modalEl.querySelectorAll('[data-pwa-reinstall-guide]').forEach((block) => {
             block.classList.toggle('d-none', block.getAttribute('data-pwa-reinstall-guide') !== platform);
         });
+
+        // On iOS Safari normal tab (ct_ios_added === "1"), show "I've removed it".
+        // In iOS standalone mode we KNOW it is installed, so hide "I've removed it".
+        const isIos = isIosDevice();
+        const showIosRemovedBtn = isIosSafari() && !isStandaloneMode() && isIosAdded();
+        const iosRemovedBtn = modalEl.querySelector('[data-pwa-ios-removed-btn]');
+        const refreshBtn = modalEl.querySelector('[data-pwa-refresh-btn]');
+
+        if (iosRemovedBtn) {
+            iosRemovedBtn.classList.toggle('d-none', !showIosRemovedBtn);
+        }
+        if (refreshBtn) {
+            refreshBtn.classList.toggle('d-none', isIos);
+        }
 
         window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
@@ -215,13 +291,22 @@
     function markAppInstalled() {
         deferredInstallPrompt = null;
         window.__ctDeferredInstallPrompt = null;
-        setMarkedInstalled(true);
         hideAllInstallUi();
-        showReinstallButtons();
+        if (isAndroidDevice()) {
+            hideReinstallButtons();
+            return;
+        }
+        setMarkedInstalled(true);
+        showReinstallButtons(false);
     }
 
     async function handleInstallTrigger() {
         closeMobileMoreSheetIfOpen();
+
+        if (isIosDevice()) {
+            openInstallGuideModal();
+            return;
+        }
 
         const promptEvent = deferredInstallPrompt || window.__ctDeferredInstallPrompt;
         if (promptEvent) {
@@ -240,12 +325,6 @@
             } catch (_) {
                 hideAllInstallUi();
             }
-            return;
-        }
-
-        // Only iOS Safari lacks beforeinstallprompt; show 2-step guide there
-        if (isIosDevice()) {
-            openInstallGuideModal();
         }
     }
 
@@ -277,21 +356,46 @@
                         btn.innerHTML = originalHtml;
                     }, 2200);
                 } catch (_) {
-                    // Fallback: select nothing, keep URL visible in code element
+                    // Fallback: keep URL visible in code element
                 }
             });
         });
     }
 
-    function initInstallUi() {
-        if (isStandaloneMode()) {
-            setMarkedInstalled(true);
-            hideAllInstallUi();
-            hideReinstallButtons();
-            return;
-        }
+    function wireIosConfirmButtons() {
+        try {
+            document.querySelectorAll('[data-pwa-ios-added-btn]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    setIosAdded(true);
+                    const modalEl = document.getElementById('pwaInstallModal');
+                    if (modalEl && window.bootstrap && window.bootstrap.Modal) {
+                        const modal = window.bootstrap.Modal.getInstance(modalEl);
+                        if (modal) {
+                            modal.hide();
+                        }
+                    }
+                    syncIosInstallState();
+                });
+            });
 
-        document.querySelectorAll('[data-pwa-install-btn], [data-pwa-install-trigger]').forEach((btn) => {
+            document.querySelectorAll('[data-pwa-ios-removed-btn]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    setIosAdded(false);
+                    const modalEl = document.getElementById('pwaReinstallModal');
+                    if (modalEl && window.bootstrap && window.bootstrap.Modal) {
+                        const modal = window.bootstrap.Modal.getInstance(modalEl);
+                        if (modal) {
+                            modal.hide();
+                        }
+                    }
+                    syncIosInstallState();
+                });
+            });
+        } catch (_) {}
+    }
+
+    function initInstallUi() {
+        document.querySelectorAll('[data-pwa-install-btn]').forEach((btn) => {
             btn.addEventListener('click', handleInstallTrigger);
         });
 
@@ -299,45 +403,73 @@
             btn.addEventListener('click', openReinstallModal);
         });
 
-        document.querySelectorAll('[data-pwa-install-dismiss]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const banner = document.getElementById('pwaInstallBanner');
-                if (banner) {
-                    banner.classList.add('d-none');
-                }
-                try {
-                    window.localStorage.setItem(BANNER_DISMISSED_KEY, String(Date.now()));
-                } catch (_) {}
-            });
-        });
-
         wireCopyUrlButtons();
+        wireIosConfirmButtons();
+
+        // Android (Chrome, Samsung Internet, Edge): never show "Uninstall App" or uninstall steps.
+        // Show "Add to Home Screen" only when not installed (beforeinstallprompt available); show nothing otherwise.
+        if (isAndroidDevice()) {
+            hideReinstallButtons();
+            if (isStandaloneMode()) {
+                hideAllInstallUi();
+                return;
+            }
+            if (window.__ctDeferredInstallPrompt) {
+                deferredInstallPrompt = window.__ctDeferredInstallPrompt;
+            }
+            if (deferredInstallPrompt) {
+                showInstallUi();
+            } else {
+                hideAllInstallUi();
+            }
+            return;
+        }
+
+        // iOS (iPhone / iPad): handled strictly by Option B state machine (no automatic pop-ups)
+        if (isIosDevice()) {
+            syncIosInstallState();
+            window.addEventListener('pageshow', syncIosInstallState);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    syncIosInstallState();
+                }
+            });
+            return;
+        }
+
+        // Laptop (Chrome/Edge): existing logic kept unchanged
+        if (isStandaloneMode()) {
+            setMarkedInstalled(true);
+            hideAllInstallUi();
+            hideReinstallButtons();
+            return;
+        }
 
         // Pick up any beforeinstallprompt captured in <head> before pwa.js loaded
         if (window.__ctDeferredInstallPrompt) {
             deferredInstallPrompt = window.__ctDeferredInstallPrompt;
         }
 
-        if (deferredInstallPrompt || isIosDevice()) {
+        if (deferredInstallPrompt) {
             showInstallUi();
         } else {
             hideAllInstallUi();
             // If beforeinstallprompt does not fire after load while SW is active or app was previously installed,
-            // show the Approach B "Uninstall / Reinstall App" action in the sidebar / More menu.
+            // show the "Uninstall App" action in the sidebar / More menu.
             reinstallCheckTimer = window.setTimeout(() => {
                 if (deferredInstallPrompt || window.__ctDeferredInstallPrompt || isStandaloneMode()) {
                     return;
                 }
                 const swActive = Boolean('serviceWorker' in navigator && navigator.serviceWorker.controller);
                 if (isMarkedInstalled() || swActive) {
-                    showReinstallButtons();
+                    showReinstallButtons(false);
                 }
             }, 1200);
         }
     }
 
     window.addEventListener('ct:install-available', () => {
-        if (window.__ctDeferredInstallPrompt) {
+        if (!isIosDevice() && window.__ctDeferredInstallPrompt) {
             deferredInstallPrompt = window.__ctDeferredInstallPrompt;
             showInstallUi();
         }
@@ -347,12 +479,16 @@
         event.preventDefault();
         deferredInstallPrompt = event;
         window.__ctDeferredInstallPrompt = event;
-        showInstallUi();
+        if (!isIosDevice()) {
+            showInstallUi();
+        }
     });
 
     window.addEventListener('appinstalled', () => {
-        markAppInstalled();
-        openInstalledConfirmationModal();
+        if (!isIosDevice()) {
+            markAppInstalled();
+            openInstalledConfirmationModal();
+        }
     });
 
     function isExcludedPath(pathname) {
