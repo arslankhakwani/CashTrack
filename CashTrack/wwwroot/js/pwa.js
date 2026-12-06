@@ -119,8 +119,8 @@
         });
     }
 
-    function showReinstallButtons(allowInStandalone) {
-        if (isAndroidDevice() || (!allowInStandalone && isStandaloneMode())) {
+    function showReinstallButtons() {
+        if (isAndroidDevice() || isStandaloneMode()) {
             hideReinstallButtons();
             return;
         }
@@ -176,10 +176,10 @@
 
             const standalone = isStandaloneMode();
 
-            // Installed iOS Home Screen app: always show "Uninstall App"
+            // Installed iOS Home Screen app: hide install and uninstall items inside the downloaded app
             if (standalone) {
                 hideAllInstallUi();
-                showReinstallButtons(true);
+                hideReinstallButtons();
                 return;
             }
 
@@ -193,7 +193,7 @@
             // Normal Safari tab: use user-confirmed ct_ios_added flag
             if (isIosAdded()) {
                 hideAllInstallUi();
-                showReinstallButtons(false);
+                showReinstallButtons();
             } else {
                 hideReinstallButtons();
                 showInstallButtons();
@@ -297,7 +297,7 @@
             return;
         }
         setMarkedInstalled(true);
-        showReinstallButtons(false);
+        showReinstallButtons();
     }
 
     async function handleInstallTrigger() {
@@ -462,7 +462,7 @@
                 }
                 const swActive = Boolean('serviceWorker' in navigator && navigator.serviceWorker.controller);
                 if (isMarkedInstalled() || swActive) {
-                    showReinstallButtons(false);
+                    showReinstallButtons();
                 }
             }, 1200);
         }
