@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v5';
 const CACHE_NAME = `cashtrack-static-${CACHE_VERSION}`;
 
 const REQUIRED_PRECACHE_URLS = [
@@ -9,7 +9,11 @@ const REQUIRED_PRECACHE_URLS = [
 const OPTIONAL_PRECACHE_URLS = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png'
+  '/icons/apple-touch-icon.png',
+  '/lib/bootstrap-icons/bootstrap-icons.min.css',
+  '/lib/bootstrap-icons/fonts/bootstrap-icons.woff2',
+  '/lib/bootstrap-icons/fonts/bootstrap-icons.woff',
+  '/lib/chartjs/chart.umd.min.js'
 ];
 
 const STATIC_PREFIXES = [
@@ -139,7 +143,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static files only: cache-first.
+  // Static files only: cache-first, with pathname fallback offline for versioned query URLs (?v=..., ?hash).
   if (isStaticAssetRequest(request, url)) {
     event.respondWith(
       caches.match(request).then(async (cached) => {
@@ -147,12 +151,20 @@ self.addEventListener('fetch', (event) => {
           return cached;
         }
 
-        const networkResponse = await fetch(request);
-        if (isCacheableStaticResponse(networkResponse, url.pathname)) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, networkResponse.clone());
+        try {
+          const networkResponse = await fetch(request);
+          if (isCacheableStaticResponse(networkResponse, url.pathname)) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch (err) {
+          const fallback = await caches.match(url.pathname);
+          if (fallback) {
+            return fallback;
+          }
+          throw err;
         }
-        return networkResponse;
       })
     );
   }
